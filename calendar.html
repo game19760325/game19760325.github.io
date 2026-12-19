@@ -16,6 +16,9 @@ th{font-size:17px;padding:6px 0;opacity:.9}
 td{background:rgba(255,255,255,.1);border-radius:12px;vertical-align:top;padding:8px 6px;height:86px;width:14.28%}
 td.empty{background:transparent}
 td.today{outline:3px solid #ffd54d}
+td.sel{outline:3px solid #fff}
+.leave{font-size:14px;font-weight:bold;margin-top:3px;line-height:1.35}
+.leave.jy{color:#ffd54d}.leave.wq{color:#80deea}
 .d{font-size:20px;font-weight:bold}
 .shift{display:inline-block;border-radius:8px;padding:2px 8px;font-size:16px;font-weight:bold;margin-top:4px}
 .early{background:#8fe388;color:#4a148c}.mid{background:#ffd600;color:#222}.night{background:#3d7ca8;color:#fff}.off{background:#ffe3e3;color:#c62828}
@@ -41,6 +44,8 @@ footer{text-align:center;opacity:.7;font-size:14px;margin-top:30px;line-height:1
 <br><input type="date" id="anchorDate">
 <button onclick="setAnchor(0)">這天早班</button><button onclick="setAnchor(7)">這天中班</button>
 <button onclick="setAnchor(0)">這天夜班</button><button onclick="setAnchor(5)">這天休假</button>
+<div style="margin-top:14px"><b>請假標記：</b>先點日曆上的日期，再按請假按鈕（再按一次取消），會記在這支手機的瀏覽器裡。
+<br><button onclick="toggleLeave('jy')">家源請假</button><button onclick="toggleLeave('wq')">為清請假</button></div>
 <div id="msg"></div>
 </div>
 <p style="text-align:center;margin-top:20px"><a href="index.html">← 回個人網站首頁</a></p>
@@ -52,6 +57,8 @@ const holidays={"2026-12-25":"行憲紀念日","2027-01-01":"元旦","2027-02-04
 let anchor=localStorage.getItem("cscAnchor")||"2026-12-20";
 let anchorIdx=parseInt(localStorage.getItem("cscAnchorIdx")||"2");
 let cur=new Date(); cur.setDate(1);
+let selected=key(new Date());
+let leaves=JSON.parse(localStorage.getItem("cscLeaves")||"{}");
 function key(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function shiftOf(d){
   const a=new Date(anchor+"T00:00:00");
@@ -68,11 +75,20 @@ function render(){
   for(let d=1;d<=days;d++){
     const date=new Date(cur.getFullYear(),cur.getMonth(),d);
     const s=shiftOf(date),k=key(date);
-    html+='<td class="'+(k===today?"today":"")+'"><div class="d">'+d+'</div><span class="shift '+s[1]+'">'+s[0]+'</span>'+(holidays[k]?'<div class="hol">'+holidays[k]+'</div>':"")+"</td>";
+    const lv=leaves[k]||{};
+    html+='<td class="'+(k===today?"today ":"")+(k===selected?"sel":"")+'" onclick="selectDay(\''+k+'\')"><div class="d">'+d+'</div><span class="shift '+s[1]+'">'+s[0]+'</span>'+(holidays[k]?'<div class="hol">'+holidays[k]+'</div>':"")+(lv.jy?'<div class="leave jy">家源請假</div>':"")+(lv.wq?'<div class="leave wq">為清請假</div>':"")+"</td>";
     col++; if(col===7&&d<days){html+="</tr><tr>";col=0;}
   }
   html+="</tr>";
   document.getElementById("cal").innerHTML=html;
+}
+function selectDay(k){selected=k;document.getElementById("anchorDate").value=k;render();}
+function toggleLeave(who){
+  if(!leaves[selected])leaves[selected]={};
+  leaves[selected][who]=!leaves[selected][who];
+  localStorage.setItem("cscLeaves",JSON.stringify(leaves));
+  document.getElementById("msg").textContent=selected+" "+(who==="jy"?"家源":"為清")+(leaves[selected][who]?"請假已標記":"請假已取消");
+  render();
 }
 function move(n){cur.setMonth(cur.getMonth()+n);render();}
 function setAnchor(idx){
