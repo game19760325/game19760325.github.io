@@ -28,7 +28,7 @@ a{color:#ffd54d;font-size:18px}
 footer{text-align:center;opacity:.7;font-size:14px;margin-top:30px;line-height:1.7}
 </style></head><body><div class="wrap">
 <h1>🏭 中鋼 C 班班表</h1>
-<p class="sub">四班三輪：早班×2 → 中班×2 → 夜班×2 → 休假×2（8 天循環）<br>早班 07:00–16:00 · 中班 16:00–24:00 · 夜班 24:00–08:00</p>
+<p class="sub">四班三輪做五休二：早班×5 → 休2 → 中班×5 → 休2 → 夜班×5 → 休2（21 天循環）<br>早班 07:00–16:00 · 中班 16:00–24:00 · 夜班 24:00–08:00</p>
 <div class="nav"><button onclick="move(-1)">◀ 上月</button><div id="title"></div><button onclick="move(1)">下月 ▶</button></div>
 <table><thead><tr><th>日</th><th>一</th><th>二</th><th>三</th><th>四</th><th>五</th><th>六</th></tr></thead><tbody id="cal"></tbody></table>
 <div class="legend">
@@ -39,24 +39,24 @@ footer{text-align:center;opacity:.7;font-size:14px;margin-top:30px;line-height:1
 <div class="panel">
 <b>校正班表：</b>如果日期對不上，選一個你確定班別的日期，再按那天的班別，整份日曆會自動對齊並記住。
 <br><input type="date" id="anchorDate">
-<button onclick="setAnchor(0)">這天早班</button><button onclick="setAnchor(2)">這天中班</button>
-<button onclick="setAnchor(4)">這天夜班</button><button onclick="setAnchor(6)">這天休假</button>
+<button onclick="setAnchor(0)">這天早班</button><button onclick="setAnchor(7)">這天中班</button>
+<button onclick="setAnchor(14)">這天夜班</button><button onclick="setAnchor(5)">這天休假</button>
 <div id="msg"></div>
 </div>
 <p style="text-align:center;margin-top:20px"><a href="index.html">← 回個人網站首頁</a></p>
 <footer>國定假日依人事行政總處公告整理，實際出勤以公司班表為準<br>由球球製作維護</footer>
 </div>
 <script>
-const pattern=[["早班","early"],["早班","early"],["中班","mid"],["中班","mid"],["夜班","night"],["夜班","night"],["休假","off"],["休假","off"]];
+const pattern=[...Array(5).fill(["早班","early"]),...Array(2).fill(["休假","off"]),...Array(5).fill(["中班","mid"]),...Array(2).fill(["休假","off"]),...Array(5).fill(["夜班","night"]),...Array(2).fill(["休假","off"])];
 const holidays={"2026-12-25":"行憲紀念日","2027-01-01":"元旦","2027-02-04":"小年夜","2027-02-05":"除夕","2027-02-06":"春節","2027-02-07":"春節","2027-02-08":"春節","2027-02-09":"補假","2027-02-10":"補假","2027-02-28":"和平紀念日","2027-03-01":"補假","2027-04-04":"兒童節","2027-04-05":"清明節","2027-04-06":"補假","2027-04-30":"補假","2027-05-01":"勞動節","2027-06-09":"端午節","2027-09-15":"中秋節","2027-09-28":"教師節","2027-10-10":"國慶日","2027-10-11":"補假","2027-10-25":"光復節","2027-12-24":"補假","2027-12-25":"行憲紀念日","2027-12-31":"補假"};
 let anchor=localStorage.getItem("cscAnchor")||"2026-12-20";
-let anchorIdx=parseInt(localStorage.getItem("cscAnchorIdx")||"0");
+let anchorIdx=parseInt(localStorage.getItem("cscAnchorIdx")||"16");
 let cur=new Date(); cur.setDate(1);
 function key(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function shiftOf(d){
   const a=new Date(anchor+"T00:00:00");
   const diff=Math.round((d-a)/86400000);
-  return pattern[((anchorIdx+diff)%8+8)%8];
+  return pattern[((anchorIdx+diff)%21+21)%21];
 }
 function render(){
   document.getElementById("title").textContent=cur.getFullYear()+" 年 "+(cur.getMonth()+1)+" 月";
