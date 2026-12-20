@@ -34,7 +34,7 @@ footer{text-align:center;opacity:.7;font-size:14px;margin-top:30px;line-height:1
 <h1>🏭 中龍 C 班班表</h1>
 <p class="sub">三班四輪做五休二：夜班×5 → 休2 → 中班×5 → 休1 → 早班×5 → 休2（20 天循環）<br>早班 07:00–15:00 · 中班 15:00–23:00 · 夜班 23:00–07:00</p>
 <div class="nav"><button onclick="move(-1)">◀ 上月</button><div id="title"></div><button onclick="move(1)">下月 ▶</button></div>
-<table><thead><tr><th>日</th><th>一</th><th>二</th><th>三</th><th>四</th><th>五</th><th>六</th></tr></thead><tbody id="cal"></tbody></table>
+<table><thead><tr><th>一</th><th>二</th><th>三</th><th>四</th><th>五</th><th>六</th><th>日</th></tr></thead><tbody id="cal"></tbody></table>
 <div class="legend">
 <span class="shift early">早班 07–15</span><span class="shift mid">中班 15–23</span>
 <span class="shift night">夜班 23–07</span><span class="shift off">休假</span>
@@ -45,9 +45,9 @@ footer{text-align:center;opacity:.7;font-size:14px;margin-top:30px;line-height:1
 <br><input type="date" id="anchorDate">
 <button onclick="setAnchor(0)">這天早班</button><button onclick="setAnchor(7)">這天中班</button>
 <button onclick="setAnchor(0)">這天夜班</button><button onclick="setAnchor(5)">這天休假</button>
-<div style="margin-top:14px"><b>請假標記：</b>先點日曆上的日期，再按請假按鈕（再按一次取消），會記在這支手機的瀏覽器裡。
+<div style="margin-top:14px"><b>請假標記：</b>先點日曆上的日期，再按請假按鈕（再按一次取消），設定同步碼後可跨裝置同步。
 <br><button onclick="toggleLeave('jy')">家源請假</button><button onclick="toggleLeave('wq')">為清請假</button>
-<p style="margin-top:16px">待辦事項：先點日曆上的日期，再按按鈕輸入內容，會記在這支手機的瀏覽器裡。</p>
+<p style="margin-top:16px">待辦事項：先點日曆上的日期，再按按鈕輸入內容，設定同步碼後可跨裝置同步。</p>
 <button onclick="addTodo()">新增待辦事項</button>
 <button onclick="setSyncCode()">設定同步碼</button>
 <div id="syncMsg" style="margin-top:8px"></div>
@@ -55,7 +55,7 @@ footer{text-align:center;opacity:.7;font-size:14px;margin-top:30px;line-height:1
 <div id="msg"></div>
 </div>
 <p style="text-align:center;margin-top:20px"><a href="index.html">← 回個人網站首頁</a></p>
-<footer>國定假日依人事行政總處公告整理，實際出勤以公司班表為準<br>由球球製作維護</footer>
+<footer>國定假日依人事行政總處公告整理，實際出勤以公司班表為準<br>由皮皮製作維護</footer>
 </div>
 <script>
 const pattern=[...[1,2,3,4,5].map(n=>["夜("+n+")","night"]),["休(1)","off"],["休(2)","off"],...[1,2,3,4,5].map(n=>["中("+n+")","mid"]),["休(1)","off"],...[1,2,3,4,5].map(n=>["早("+n+")","early"]),["休(1)","off"],["休(2)","off"]];
@@ -77,7 +77,7 @@ function render(){
   const first=new Date(cur.getFullYear(),cur.getMonth(),1);
   const days=new Date(cur.getFullYear(),cur.getMonth()+1,0).getDate();
   const today=key(new Date());
-  let html="<tr>",col=first.getDay();
+  let html="<tr>",col=(first.getDay()+6)%7;
   for(let i=0;i<col;i++)html+='<td class="empty"></td>';
   for(let d=1;d<=days;d++){
     const date=new Date(cur.getFullYear(),cur.getMonth(),d);
