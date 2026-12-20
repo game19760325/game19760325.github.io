@@ -17,6 +17,7 @@ td{background:rgba(255,255,255,.1);border-radius:12px;vertical-align:top;padding
 td.empty{background:transparent}
 td.today{outline:3px solid #ffd54d}
 td.sel{outline:3px solid #fff}
+.todo{font-size:11px;color:#ffe082;margin-top:2px;word-break:break-all}
 .leave{font-size:14px;font-weight:bold;margin-top:3px;line-height:1.35}
 .leave.jy{color:#ffd54d}.leave.wq{color:#80deea}
 .d{font-size:20px;font-weight:bold}
@@ -45,7 +46,10 @@ footer{text-align:center;opacity:.7;font-size:14px;margin-top:30px;line-height:1
 <button onclick="setAnchor(0)">這天早班</button><button onclick="setAnchor(7)">這天中班</button>
 <button onclick="setAnchor(0)">這天夜班</button><button onclick="setAnchor(5)">這天休假</button>
 <div style="margin-top:14px"><b>請假標記：</b>先點日曆上的日期，再按請假按鈕（再按一次取消），會記在這支手機的瀏覽器裡。
-<br><button onclick="toggleLeave('jy')">家源請假</button><button onclick="toggleLeave('wq')">為清請假</button></div>
+<br><button onclick="toggleLeave('jy')">家源請假</button><button onclick="toggleLeave('wq')">為清請假</button>
+<p style="margin-top:16px">待辦事項：先點日曆上的日期，再按按鈕輸入內容，會記在這支手機的瀏覽器裡。</p>
+<button onclick="addTodo()">新增待辦事項</button>
+<div id="todoList" style="margin-top:10px;text-align:left"></div></div>
 <div id="msg"></div>
 </div>
 <p style="text-align:center;margin-top:20px"><a href="index.html">← 回個人網站首頁</a></p>
@@ -59,6 +63,7 @@ let anchorIdx=parseInt(localStorage.getItem("cscAnchorIdx")||"2");
 let cur=new Date(); cur.setDate(1);
 let selected=key(new Date());
 let leaves=JSON.parse(localStorage.getItem("cscLeaves")||"{}");
+let todos=JSON.parse(localStorage.getItem("cscTodos")||"{}");
 function key(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function shiftOf(d){
   const a=new Date(anchor+"T00:00:00");
@@ -76,11 +81,13 @@ function render(){
     const date=new Date(cur.getFullYear(),cur.getMonth(),d);
     const s=shiftOf(date),k=key(date);
     const lv=leaves[k]||{};
-    html+='<td class="'+(k===today?"today ":"")+(k===selected?"sel":"")+'" onclick="selectDay(\''+k+'\')"><div class="d">'+d+'</div><span class="shift '+s[1]+'">'+s[0]+'</span>'+(holidays[k]?'<div class="hol">'+holidays[k]+'</div>':"")+(lv.jy?'<div class="leave jy">家源請假</div>':"")+(lv.wq?'<div class="leave wq">為清請假</div>':"")+"</td>";
+    html+='<td class="'+(k===today?"today ":"")+(k===selected?"sel":"")+'" onclick="selectDay(\''+k+'\')"><div class="d">'+d+'</div><span class="shift '+s[1]+'">'+s[0]+'</span>'+(holidays[k]?'<div class="hol">'+holidays[k]+'</div>':"")+(lv.jy?'<div class="leave jy">家源請假</div>':"")+(lv.wq?'<div class="leave wq">為清請假</div>':"")+((todos[k]||[]).map(function(t){return '<div class="todo">📝'+(t.done?"<s>":"")+t.text+(t.done?"</s>":"")+"</div>"}).join(""))+"</td>";
     col++; if(col===7&&d<days){html+="</tr><tr>";col=0;}
   }
   html+="</tr>";
   document.getElementById("cal").innerHTML=html;
+  const tl=todos[selected]||[];
+  document.getElementById("todoList").innerHTML="<b>"+selected+" 待辦（"+tl.length+"）</b>"+(tl.length?tl.map(function(t,i){return '<div style="margin:6px 0"><label><input type="checkbox" '+(t.done?"checked":"")+' onchange="toggleTodo('+i+')"> '+(t.done?"<s>"+t.text+"</s>":t.text)+'</label> <button onclick="delTodo('+i+')" style="padding:2px 10px">刪除</button></div>'}).join(""):'<div>尚無待辦</div>');
 }
 function selectDay(k){selected=k;document.getElementById("anchorDate").value=k;render();}
 function toggleLeave(who){
@@ -90,6 +97,10 @@ function toggleLeave(who){
   document.getElementById("msg").textContent=selected+" "+(who==="jy"?"家源":"為清")+(leaves[selected][who]?"請假已標記":"請假已取消");
   render();
 }
+function saveTodos(){localStorage.setItem("cscTodos",JSON.stringify(todos));}
+function addTodo(){const t=prompt(selected+" 待辦內容：");if(!t||!t.trim())return;if(!todos[selected])todos[selected]=[];todos[selected].push({text:t.trim(),done:false});saveTodos();document.getElementById("msg").textContent=selected+" 已新增待辦："+t.trim();render();}
+function toggleTodo(i){todos[selected][i].done=!todos[selected][i].done;saveTodos();render();}
+function delTodo(i){todos[selected].splice(i,1);saveTodos();render();}
 function move(n){cur.setMonth(cur.getMonth()+n);render();}
 function setAnchor(idx){
   const v=document.getElementById("anchorDate").value;
