@@ -49,6 +49,8 @@ footer{text-align:center;opacity:.7;font-size:14px;margin-top:30px;line-height:1
 <br><button onclick="toggleLeave('jy')">家源請假</button><button onclick="toggleLeave('wq')">為清請假</button>
 <p style="margin-top:16px">待辦事項：先點日曆上的日期，再按按鈕輸入內容，會記在這支手機的瀏覽器裡。</p>
 <button onclick="addTodo()">新增待辦事項</button>
+<button onclick="setSyncCode()">設定同步碼</button>
+<div id="syncMsg" style="margin-top:8px"></div>
 <div id="todoList" style="margin-top:10px;text-align:left"></div></div>
 <div id="msg"></div>
 </div>
@@ -93,11 +95,16 @@ function selectDay(k){selected=k;document.getElementById("anchorDate").value=k;r
 function toggleLeave(who){
   if(!leaves[selected])leaves[selected]={};
   leaves[selected][who]=!leaves[selected][who];
-  localStorage.setItem("cscLeaves",JSON.stringify(leaves));
+  localStorage.setItem("cscLeaves",JSON.stringify(leaves));pushSync();
   document.getElementById("msg").textContent=selected+" "+(who==="jy"?"家源":"為清")+(leaves[selected][who]?"請假已標記":"請假已取消");
   render();
 }
-function saveTodos(){localStorage.setItem("cscTodos",JSON.stringify(todos));}
+function saveTodos(){localStorage.setItem("cscTodos",JSON.stringify(todos));pushSync();}
+const SYNC_URL="https://calendar-sync.qiuqiu-assistant.workers.dev";
+let syncCode=localStorage.getItem("cscSyncCode")||"";
+function setSyncCode(){const c=prompt("輸入同步碼（其他裝置輸入同一組即可同步）：",syncCode);if(c===null)return;syncCode=c.trim();localStorage.setItem("cscSyncCode",syncCode);pullSync(true);}
+async function pullSync(manual){if(!syncCode)return;try{const r=await fetch(SYNC_URL+"/?code="+encodeURIComponent(syncCode));const d=await r.json();if(d.todos||d.leaves){todos=d.todos||{};leaves=d.leaves||{};localStorage.setItem("cscTodos",JSON.stringify(todos));localStorage.setItem("cscLeaves",JSON.stringify(leaves));render();document.getElementById("syncMsg").textContent="已同步 "+new Date().toLocaleTimeString();}else if(manual){pushSync();}}catch(e){document.getElementById("syncMsg").textContent="同步失敗，請檢查網路";}}
+async function pushSync(){if(!syncCode)return;try{await fetch(SYNC_URL+"/?code="+encodeURIComponent(syncCode),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({todos:todos,leaves:leaves})});document.getElementById("syncMsg").textContent="已同步 "+new Date().toLocaleTimeString();}catch(e){}}
 function addTodo(){const t=prompt(selected+" 待辦內容：");if(!t||!t.trim())return;if(!todos[selected])todos[selected]=[];todos[selected].push({text:t.trim(),done:false});saveTodos();document.getElementById("msg").textContent=selected+" 已新增待辦："+t.trim();render();}
 function toggleTodo(i){todos[selected][i].done=!todos[selected][i].done;saveTodos();render();}
 function delTodo(i){todos[selected].splice(i,1);saveTodos();render();}
@@ -112,4 +119,5 @@ function setAnchor(idx){
 }
 document.getElementById("anchorDate").value=key(new Date());
 render();
+pullSync(false);
 </script></body></html>
