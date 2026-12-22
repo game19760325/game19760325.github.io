@@ -41,6 +41,21 @@
     <button class="go" id="goBtn">搜尋</button>
   </div>
 
+  <div class="searchbox">
+    <label class="go" style="flex:1;text-align:center;cursor:pointer">📷 拍照搜尋
+      <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none">
+    </label>
+    <label class="go" style="flex:1;text-align:center;cursor:pointer;background:#fff">🖼️ 照片搜尋
+      <input type="file" id="photoInput" accept="image/*" style="display:none">
+    </label>
+  </div>
+  <div id="photoBox" style="display:none;margin-bottom:18px;text-align:center">
+    <img id="photoPreview" alt="你選的照片" style="max-width:100%;max-height:320px;border-radius:16px">
+    <p id="photoStatus" style="font-size:18px;margin-top:10px;line-height:1.7"></p>
+    <p style="font-size:17px;opacity:.85;margin-top:6px;line-height:1.7">辨識出的文字會自動填進上面的搜尋框，再點蝦皮／酷澎／拼多多比價。辨識不準時，直接改搜尋框文字就好；也可以把照片傳給皮皮，請皮皮幫你找同款比價。</p>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
   <div class="sites">
     <a class="site shopee" id="linkShopee" href="#" target="_blank" rel="noopener">
       <div class="name">🛒 蝦皮購物</div>
@@ -154,6 +169,35 @@
   [links.shopee, links.coupang, links.pdd].forEach(function (a) {
     a.addEventListener('click', function () { saveHistory(kwInput.value.trim()); });
   });
+
+  function handlePhoto(file) {
+    if (!file) return;
+    var box = document.getElementById('photoBox');
+    var img = document.getElementById('photoPreview');
+    var status = document.getElementById('photoStatus');
+    box.style.display = 'block';
+    img.src = URL.createObjectURL(file);
+    status.textContent = '正在辨識照片裡的文字，第一次會比較久，請稍等…';
+    if (typeof Tesseract === 'undefined') {
+      status.textContent = '文字辨識載入失敗，請直接在搜尋框輸入商品名稱，或把照片傳給皮皮幫你找。';
+      return;
+    }
+    Tesseract.recognize(file, 'chi_tra+eng').then(function (result) {
+      var text = (result.data.text || '').replace(/\s+/g, ' ').trim();
+      if (text) {
+        var guess = text.slice(0, 30);
+        kwInput.value = guess;
+        refresh();
+        status.textContent = '辨識到：「' + guess + '」已填進搜尋框，確認沒錯就點下面的站別比價。';
+      } else {
+        status.textContent = '照片裡沒辨識到文字。請在搜尋框輸入商品名稱，或把照片傳給皮皮幫你找同款。';
+      }
+    }).catch(function () {
+      status.textContent = '辨識失敗，請直接在搜尋框輸入商品名稱，或把照片傳給皮皮幫你找。';
+    });
+  }
+  document.getElementById('cameraInput').addEventListener('change', function (e) { handlePhoto(e.target.files[0]); });
+  document.getElementById('photoInput').addEventListener('change', function (e) { handlePhoto(e.target.files[0]); });
 
   refresh();
   renderHistory();
