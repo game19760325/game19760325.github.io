@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>三站比價｜蝦皮・酷澎・拼多多</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; background: linear-gradient(160deg, #0f2027, #203a43, #2c5364); color: #fff; min-height: 100vh; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 36px 20px 64px; }
+  h1 { text-align: center; font-size: 38px; margin-bottom: 8px; }
+  .sub { text-align: center; font-size: 19px; opacity: .85; margin-bottom: 28px; line-height: 1.7; }
+  .searchbox { display: flex; gap: 10px; margin-bottom: 18px; }
+  input[type=text] { flex: 1; font-size: 22px; padding: 16px 18px; border-radius: 16px; border: none; outline: none; min-width: 0; }
+  .go { font-size: 22px; font-weight: bold; padding: 16px 22px; border-radius: 16px; border: none; background: #ffd54d; color: #333; cursor: pointer; }
+  .sites { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  .site { display: block; text-decoration: none; color: #fff; background: rgba(255,255,255,.1); border-radius: 20px; padding: 24px; }
+  .site:active { background: rgba(255,255,255,.2); }
+  .site .name { font-size: 30px; font-weight: bold; margin-bottom: 6px; }
+  .site .desc { font-size: 18px; opacity: .85; line-height: 1.7; }
+  .site .kw { font-size: 18px; color: #ffd54d; margin-top: 8px; word-break: break-all; }
+  .shopee { border-left: 10px solid #ee4d2d; }
+  .coupang { border-left: 10px solid #4285f4; }
+  .pdd { border-left: 10px solid #e02e24; }
+  .card { background: rgba(255,255,255,.1); border-radius: 20px; padding: 24px; margin-top: 20px; }
+  .card h2 { font-size: 24px; margin-bottom: 12px; }
+  .card p, .card li { font-size: 18px; line-height: 1.8; }
+  .card ul { padding-left: 24px; }
+  .history button { font-size: 18px; padding: 10px 18px; margin: 4px 4px 0 0; border-radius: 999px; border: 1px solid #ffd54d; background: rgba(255,213,77,.2); color: #fff; cursor: pointer; }
+  .back { display: block; text-align: center; color: #ffd54d; font-size: 20px; margin-top: 32px; text-decoration: none; }
+  footer { text-align: center; opacity: .7; font-size: 16px; margin-top: 24px; line-height: 1.7; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🔍 三站比價</h1>
+  <p class="sub">輸入商品名稱，一次搜蝦皮、酷澎、拼多多<br>點下面的站別，就會打開該站的搜尋結果</p>
+
+  <div class="searchbox">
+    <input type="text" id="kw" placeholder="例如：即溶咖啡" enterkeyhint="search">
+    <button class="go" id="goBtn">搜尋</button>
+  </div>
+
+  <div class="sites">
+    <a class="site shopee" id="linkShopee" href="#" target="_blank" rel="noopener">
+      <div class="name">🛒 蝦皮購物</div>
+      <div class="desc">台灣賣家多、超商取貨方便，記得看運費和賣場評價</div>
+      <div class="kw" id="kwShopee"></div>
+    </a>
+    <a class="site coupang" id="linkCoupang" href="#" target="_blank" rel="noopener">
+      <div class="name">🚀 酷澎 Coupang</div>
+      <div class="desc">火箭速配到貨快，WOW 會員常有免運和專屬價</div>
+      <div class="kw" id="kwCoupang"></div>
+    </a>
+    <a class="site pdd" id="linkPdd" href="#" target="_blank" rel="noopener">
+      <div class="name">🧧 拼多多</div>
+      <div class="desc">價格通常最低，但多數要集運回台灣，運費和時間要一起算</div>
+      <div class="kw" id="kwPdd"></div>
+    </a>
+  </div>
+
+  <div class="card history" id="historyCard" style="display:none">
+    <h2>最近搜尋</h2>
+    <div id="history"></div>
+  </div>
+
+  <div class="card">
+    <h2>比價小提醒</h2>
+    <ul>
+      <li>比總價，不要只看商品價：加上運費、集運費才是真的便宜。</li>
+      <li>拼多多是人民幣計價，約 1 人民幣 ≈ 4.5 台幣。</li>
+      <li>同商品比規格：包數、重量、單包單價算清楚。</li>
+      <li>賣場評價太少、價格低得離譜的，要小心假貨。</li>
+      <li>想讓皮皮直接幫你三站比完挑最便宜的，在聊天裡跟皮皮說商品名稱就好。</li>
+    </ul>
+  </div>
+
+  <a class="back" href="index.html">← 回首頁</a>
+  <footer>價格以各站即時頁面為準，本頁只幫你快速跳到三站搜尋</footer>
+</div>
+
+<script>
+  var kwInput = document.getElementById('kw');
+  var links = {
+    shopee: document.getElementById('linkShopee'),
+    coupang: document.getElementById('linkCoupang'),
+    pdd: document.getElementById('linkPdd')
+  };
+  var kws = {
+    shopee: document.getElementById('kwShopee'),
+    coupang: document.getElementById('kwCoupang'),
+    pdd: document.getElementById('kwPdd')
+  };
+
+  function urls(kw) {
+    var q = encodeURIComponent(kw);
+    return {
+      shopee: 'https://shopee.tw/search?keyword=' + q,
+      coupang: 'https://www.tw.coupang.com/np/search?q=' + q,
+      pdd: 'https://mobile.yangkeduo.com/search_result.html?search_key=' + q
+    };
+  }
+
+  function refresh() {
+    var kw = kwInput.value.trim();
+    var u = urls(kw || '即溶咖啡');
+    links.shopee.href = u.shopee;
+    links.coupang.href = u.coupang;
+    links.pdd.href = u.pdd;
+    var label = kw ? '搜尋「' + kw + '」→' : '先輸入商品名稱，或直接點我看範例 →';
+    kws.shopee.textContent = label;
+    kws.coupang.textContent = label;
+    kws.pdd.textContent = label;
+  }
+
+  function saveHistory(kw) {
+    if (!kw) return;
+    var list = [];
+    try { list = JSON.parse(localStorage.getItem('compareHistory') || '[]'); } catch (e) {}
+    list = list.filter(function (x) { return x !== kw; });
+    list.unshift(kw);
+    list = list.slice(0, 8);
+    localStorage.setItem('compareHistory', JSON.stringify(list));
+    renderHistory();
+  }
+
+  function renderHistory() {
+    var list = [];
+    try { list = JSON.parse(localStorage.getItem('compareHistory') || '[]'); } catch (e) {}
+    var card = document.getElementById('historyCard');
+    var box = document.getElementById('history');
+    if (!list.length) { card.style.display = 'none'; return; }
+    card.style.display = 'block';
+    box.innerHTML = '';
+    list.forEach(function (kw) {
+      var b = document.createElement('button');
+      b.textContent = kw;
+      b.onclick = function () { kwInput.value = kw; refresh(); window.scrollTo({top: 0, behavior: 'smooth'}); };
+      box.appendChild(b);
+    });
+  }
+
+  kwInput.addEventListener('input', refresh);
+  document.getElementById('goBtn').onclick = function () {
+    var kw = kwInput.value.trim();
+    if (!kw) { kwInput.focus(); return; }
+    saveHistory(kw);
+    refresh();
+    window.open(urls(kw).shopee, '_blank');
+  };
+  kwInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') document.getElementById('goBtn').click();
+  });
+  [links.shopee, links.coupang, links.pdd].forEach(function (a) {
+    a.addEventListener('click', function () { saveHistory(kwInput.value.trim()); });
+  });
+
+  refresh();
+  renderHistory();
+</script>
+</body>
+</html>
