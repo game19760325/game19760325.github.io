@@ -55,7 +55,6 @@
     <p id="photoStatus" style="font-size:18px;margin-top:10px;line-height:1.7"></p>
     <p style="font-size:17px;opacity:.85;margin-top:6px;line-height:1.7">點下面的圖搜按鈕，用這張照片找同款；找到商品名稱後填回上面的搜尋框，再點蝦皮／酷澎／拼多多比價。也可以把照片傳給皮皮，請皮皮幫你找。</p>
   </div>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
   <div class="sites">
     <a class="site shopee" id="linkShopee" href="#" target="_blank" rel="noopener">
@@ -178,39 +177,44 @@
     var status = document.getElementById('photoStatus');
     box.style.display = 'block';
     img.src = URL.createObjectURL(file);
-    status.textContent = '';
     var btnBox = document.getElementById('imgSearchBtns');
     btnBox.innerHTML = '';
-    var uploadedUrl = null;
-    function ensureUploaded() {
-      if (uploadedUrl) return Promise.resolve(uploadedUrl);
+    status.textContent = '照片處理中，稍等一下…';
+    // 手機拍照常超過 5MB，先在手機上縮到最長邊 1280、轉成 JPEG 再上傳，避免上傳被擋
+    function shrink(f) {
+      return createImageBitmap(f).then(function (bmp) {
+        var scale = Math.min(1, 1280 / Math.max(bmp.width, bmp.height));
+        var c = document.createElement('canvas');
+        c.width = Math.round(bmp.width * scale);
+        c.height = Math.round(bmp.height * scale);
+        c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+        return new Promise(function (res) { c.toBlob(res, 'image/jpeg', 0.85); });
+      }).catch(function () { return f; });
+    }
+    shrink(file).then(function (blob) {
       status.textContent = '照片上傳中，稍等一下…';
       return fetch('https://compare-img.qiuqiu-assistant.workers.dev/upload', {
-        method: 'POST', headers: {'Content-Type': file.type || 'image/jpeg'}, body: file
-      }).then(function (r) { return r.json(); }).then(function (d) {
-        uploadedUrl = d.url;
-        status.textContent = '照片準備好了，點圖搜按鈕找同款。照片只保留 1 小時自動刪除。';
-        return uploadedUrl;
+        method: 'POST', headers: {'Content-Type': 'image/jpeg'}, body: blob
       });
-    }
-    function imgSearchBtn(label, makeUrl) {
-      var b = document.createElement('button');
-      b.textContent = label;
-      b.style.cssText = 'font-size:21px;font-weight:bold;padding:16px 22px;margin:6px 4px 0 0;border-radius:16px;border:none;background:#ffd54d;color:#333;cursor:pointer';
-      b.onclick = function () {
-        var win = window.open('', '_blank');
-        ensureUploaded().then(function (u) {
-          win.location = makeUrl(encodeURIComponent(u));
-        }).catch(function () {
-          win.close();
-          status.textContent = '上傳失敗，請再試一次，或把照片傳給皮皮幫你找。';
-        });
-      };
-      btnBox.appendChild(b);
-    }
-    imgSearchBtn('🔍 Google 圖搜同款', function (u) { return 'https://lens.google.com/uploadbyurl?url=' + u; });
-    imgSearchBtn('🔍 Bing 圖搜同款', function (u) { return 'https://www.bing.com/images/searchbyimage?imgurl=' + u + '&cbir=sbi'; });
-    status.textContent = '點圖搜按鈕會開新分頁找同款，找到名稱後填回上面的搜尋框比價。';
+    }).then(function (r) {
+      if (!r.ok) throw new Error('upload ' + r.status);
+      return r.json();
+    }).then(function (d) {
+      var u = encodeURIComponent(d.url);
+      [['🔍 Google 圖搜同款', 'https://lens.google.com/uploadbyurl?url=' + u],
+       ['🔍 Bing 圖搜同款', 'https://www.bing.com/images/searchbyimage?imgurl=' + u + '&cbir=sbi']].forEach(function (pair) {
+        var a = document.createElement('a');
+        a.textContent = pair[0];
+        a.href = pair[1];
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.style.cssText = 'display:inline-block;text-decoration:none;font-size:21px;font-weight:bold;padding:16px 22px;margin:6px 4px 0 0;border-radius:16px;background:#ffd54d;color:#333';
+        btnBox.appendChild(a);
+      });
+      status.textContent = '照片準備好了，點圖搜按鈕找同款。照片只保留 1 小時自動刪除。';
+    }).catch(function () {
+      status.textContent = '上傳失敗，請再試一次，或把照片傳給皮皮幫你找。';
+    });
   }
   document.getElementById('cameraInput').addEventListener('change', function (e) { handlePhoto(e.target.files[0]); });
   document.getElementById('photoInput').addEventListener('change', function (e) { handlePhoto(e.target.files[0]); });
