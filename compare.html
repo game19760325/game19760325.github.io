@@ -182,15 +182,28 @@
       status.textContent = '文字辨識載入失敗，請直接在搜尋框輸入商品名稱，或把照片傳給皮皮幫你找。';
       return;
     }
-    Tesseract.recognize(file, 'chi_tra+eng').then(function (result) {
-      var text = (result.data.text || '').replace(/\s+/g, ' ').trim();
-      if (text) {
-        var guess = text.slice(0, 30);
-        kwInput.value = guess;
+    Tesseract.recognize(file, 'chi_tra+chi_sim+eng').then(function (result) {
+      var raw = (result.data.text || '');
+      var tokens = raw.split(/[^\u4e00-\u9fffA-Za-z0-9]+/).filter(function (t) {
+        return t.length >= 2 && /[\u4e00-\u9fffA-Za-z]/.test(t);
+      });
+      var seen = {}, uniq = [];
+      tokens.forEach(function (t) { if (!seen[t]) { seen[t] = 1; uniq.push(t); } });
+      uniq.sort(function (a, b) { return b.length - a.length; });
+      var picks = uniq.slice(0, 6);
+      if (picks.length) {
+        status.innerHTML = '辨識到的關鍵字，點一個填進搜尋框（也可以自己改）：<br>';
+        picks.forEach(function (t) {
+          var b = document.createElement('button');
+          b.textContent = t;
+          b.style.cssText = 'font-size:19px;padding:10px 18px;margin:6px 4px 0 0;border-radius:999px;border:1px solid #ffd54d;background:rgba(255,213,77,.2);color:#fff;cursor:pointer';
+          b.onclick = function () { kwInput.value = t; refresh(); window.scrollTo({top: 0, behavior: 'smooth'}); };
+          status.appendChild(b);
+        });
+        kwInput.value = picks[0];
         refresh();
-        status.textContent = '辨識到：「' + guess + '」已填進搜尋框，確認沒錯就點下面的站別比價。';
       } else {
-        status.textContent = '照片裡沒辨識到文字。請在搜尋框輸入商品名稱，或把照片傳給皮皮幫你找同款。';
+        status.textContent = '照片裡沒辨識到清楚的文字。請在搜尋框輸入商品名稱，或把照片傳給皮皮幫你找同款。';
       }
     }).catch(function () {
       status.textContent = '辨識失敗，請直接在搜尋框輸入商品名稱，或把照片傳給皮皮幫你找。';
