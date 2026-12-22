@@ -181,31 +181,35 @@
     status.textContent = '';
     var btnBox = document.getElementById('imgSearchBtns');
     btnBox.innerHTML = '';
-    function imgSearchBtn(label, action, fieldName) {
+    var uploadedUrl = null;
+    function ensureUploaded() {
+      if (uploadedUrl) return Promise.resolve(uploadedUrl);
+      status.textContent = '照片上傳中，稍等一下…';
+      return fetch('https://compare-img.qiuqiu-assistant.workers.dev/upload', {
+        method: 'POST', headers: {'Content-Type': file.type || 'image/jpeg'}, body: file
+      }).then(function (r) { return r.json(); }).then(function (d) {
+        uploadedUrl = d.url;
+        status.textContent = '照片準備好了，點圖搜按鈕找同款。照片只保留 1 小時自動刪除。';
+        return uploadedUrl;
+      });
+    }
+    function imgSearchBtn(label, makeUrl) {
       var b = document.createElement('button');
       b.textContent = label;
       b.style.cssText = 'font-size:21px;font-weight:bold;padding:16px 22px;margin:6px 4px 0 0;border-radius:16px;border:none;background:#ffd54d;color:#333;cursor:pointer';
       b.onclick = function () {
-        var form = document.createElement('form');
-        form.method = 'POST';
-        form.enctype = 'multipart/form-data';
-        form.action = action;
-        form.target = '_blank';
-        var input = document.createElement('input');
-        input.type = 'file';
-        input.name = fieldName;
-        var dt = new DataTransfer();
-        dt.items.add(file);
-        input.files = dt.files;
-        form.appendChild(input);
-        document.body.appendChild(form);
-        form.submit();
-        form.remove();
+        var win = window.open('', '_blank');
+        ensureUploaded().then(function (u) {
+          win.location = makeUrl(encodeURIComponent(u));
+        }).catch(function () {
+          win.close();
+          status.textContent = '上傳失敗，請再試一次，或把照片傳給皮皮幫你找。';
+        });
       };
       btnBox.appendChild(b);
     }
-    imgSearchBtn('🔍 Google 圖搜同款', 'https://lens.google.com/upload', 'encoded_image');
-    imgSearchBtn('🔍 Bing 圖搜同款', 'https://www.bing.com/images/searchbyimage/upload', 'image');
+    imgSearchBtn('🔍 Google 圖搜同款', function (u) { return 'https://lens.google.com/uploadbyurl?url=' + u; });
+    imgSearchBtn('🔍 Bing 圖搜同款', function (u) { return 'https://www.bing.com/images/searchbyimage?imgurl=' + u + '&cbir=sbi'; });
     status.textContent = '點圖搜按鈕會開新分頁找同款，找到名稱後填回上面的搜尋框比價。';
   }
   document.getElementById('cameraInput').addEventListener('change', function (e) { handlePhoto(e.target.files[0]); });
