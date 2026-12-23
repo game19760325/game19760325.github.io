@@ -16,6 +16,12 @@ button.calc{font-size:22px;padding:16px;border:0;border-radius:12px;background:#
 #result{background:#0d2b1d;border-radius:14px;padding:16px;margin-top:16px;white-space:pre-line;font-size:20px}
 .kv{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kv div{background:rgba(0,0,0,.25);border-radius:12px;padding:10px 14px}.kv span{display:block;font-size:15px;opacity:.8}.kv b{font-size:22px}
 .small{font-size:16px;opacity:.85}
+.live{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+.pricebox{background:rgba(0,0,0,.3);border:2px solid #ffd54d;border-radius:14px;padding:12px 16px;min-width:170px}
+.pricebox .p{font-size:38px;font-weight:800;line-height:1.2}
+.chartbox{flex:1;min-width:260px;background:rgba(0,0,0,.3);border:1px solid #33475e;border-radius:14px;padding:10px}
+.chartbox canvas{width:100%;height:170px;display:block}
+button.retry{font-size:18px;padding:10px 18px;border:0;border-radius:10px;background:#ffd54d;color:#222;font-weight:700;margin-top:8px}
 </style></head><body><div class="wrap">
 <p><a href="index.html">← 回首頁</a></p>
 <h1>⚡ 當沖機器</h1>
@@ -65,7 +71,11 @@ function select(i){
  document.querySelectorAll('.stock').forEach(e=>e.classList.remove('sel'));
  document.getElementById('st'+i).classList.add('sel');
  const buySell=s.planDir==='long'?'何時買：突破觸發價才買；何時賣：到停利價賣出、跌到停損價立刻賣出':'何時賣（先賣）：跌破觸發價才賣；何時買回：到停利價買回、漲到停損價立刻買回';
- document.getElementById('plan').innerHTML=`<h3 style="font-size:25px;margin:4px 0">${s.name} ${s.code}｜${s.dirText}</h3><p>${buySell}</p>
+ document.getElementById('plan').innerHTML=`<h3 style="font-size:25px;margin:4px 0">${s.name} ${s.code}｜${s.dirText}</h3>
+ <div class="live">
+  <div class="pricebox"><div class="small">當時股價</div><div class="p" id="livePrice">載入中…</div><div id="liveMeta" class="small"></div></div>
+  <div class="chartbox"><div class="small" id="chartTitle">當日走勢圖載入中…</div><canvas id="chart" width="640" height="340"></canvas><div id="chartMsg"></div></div>
+ </div><p>${buySell}</p>
  <div class="kv">
  <div><span>進場觸發價</span><b>${s.trigger}</b></div>
  <div><span>${s.planDir==='long'?'追價上限（超過不追）':'追空下限（低於不追）'}</span><b>${s.chase}</b></div>
@@ -77,7 +87,60 @@ function select(i){
  document.getElementById('stop').value=s.stop;
  document.getElementById('target').value=s.target1;
  calc();
+ loadQuote(s.code);
  document.getElementById('plan').scrollIntoView({behavior:'smooth'});
+}
+let quoteTimer=null,currentCode=null;
+async function loadQuote(code){
+ currentCode=code;
+ clearInterval(quoteTimer);
+ await fetchQuote(code);
+ quoteTimer=setInterval(()=>{if(currentCode===code)fetchQuote(code)},30000);
+}
+async function fetchQuote(code){
+ const lp=document.getElementById('livePrice'),lm=document.getElementById('liveMeta'),ct=document.getElementById('chartTitle'),cm=document.getElementById('chartMsg');
+ if(!lp)return;
+ try{
+  const r=await fetch('https://stock-quote.qiuqiu-assistant.workers.dev/?code='+code);
+  const d=await r.json();
+  if(!r.ok||d.error)throw new Error(d.error||('回應 '+r.status));
+  if(currentCode!==code)return;
+  const cls=d.change>=0?'up':'down',sign=d.change>=0?'+':'';
+  lp.innerHTML=`<span class="${cls}">${d.price}</span>`;
+  lm.innerHTML=`<span class="${cls}">${sign}${d.change}（${sign}${d.changePct}%）</span><br>${d.date} ${d.time}・高 ${d.high} 低 ${d.low}<br>昨收 ${d.prevClose}・每30秒自動更新，來源 Yahoo Finance 可能有延遲`;
+  ct.textContent=`當日走勢圖（${d.date}，虛線＝昨收 ${d.prevClose}）`;
+  cm.innerHTML='';
+  drawChart(d);
+ }catch(e){
+  if(currentCode!==code)return;
+  lp.textContent='讀取失敗';
+  lm.textContent='股價暫時拿不到，請稍後重試。';
+  ct.textContent='當日走勢圖讀取失敗';
+  cm.innerHTML=`<button class="retry" onclick="loadQuote('${code}')">重新載入股價與走勢圖</button>`;
+ }
+}
+function drawChart(d){
+ const cv=document.getElementById('chart');if(!cv)return;
+ const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,padL=8,padR=8,padT=26,padB=30;
+ ctx.clearRect(0,0,W,H);
+ const pts=d.points;if(!pts.length)return;
+ let hi=Math.max(d.high,d.prevClose||0),lo=Math.min(d.low,d.prevClose||1e9);
+ const span=(hi-lo)||1;hi+=span*0.08;lo-=span*0.08;
+ const X=i=>padL+(W-padL-padR)*(pts.length===1?0.5:i/(pts.length-1));
+ const Y=v=>padT+(H-padT-padB)*(1-(v-lo)/(hi-lo));
+ if(d.prevClose){
+  ctx.strokeStyle='#8aa0b8';ctx.setLineDash([6,6]);ctx.beginPath();
+  ctx.moveTo(padL,Y(d.prevClose));ctx.lineTo(W-padR,Y(d.prevClose));ctx.stroke();ctx.setLineDash([]);
+ }
+ const up=d.change>=0;
+ ctx.strokeStyle=up?'#ff6b6b':'#4ade80';ctx.lineWidth=3;ctx.beginPath();
+ pts.forEach((p,i)=>{i?ctx.lineTo(X(i),Y(p[1])):ctx.moveTo(X(i),Y(p[1]))});
+ ctx.stroke();
+ ctx.fillStyle='#f4f7fa';ctx.font='22px sans-serif';
+ ctx.fillText('高 '+d.high,padL,22);
+ const lowText='低 '+d.low;ctx.fillText(lowText,W-padR-ctx.measureText(lowText).width,22);
+ ctx.fillText(pts[0][0],padL,H-6);
+ const lastT=pts[pts.length-1][0];ctx.fillText(lastT,W-padR-ctx.measureText(lastT).width,H-6);
 }
 function money(n){return Math.round(n).toLocaleString('zh-TW')}
 function calc(){
