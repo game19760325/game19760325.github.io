@@ -34,6 +34,16 @@ button.calc{font-size:22px;padding:16px;border:0;border-radius:12px;background:#
 .switchrow input{width:34px;height:34px;margin:0;accent-color:#ffd54d}
 .stopped{background:#4a1717;border:2px solid #ff6b6b;border-radius:14px;padding:14px 16px;font-size:22px;font-weight:800;margin:12px 0}
 .fresh{font-size:17px;margin-top:6px}
+.planbox{border:3px solid #4ade80;border-radius:18px;padding:18px;margin:16px 0;background:#12241a}
+.planbox h2{margin:0 0 6px;color:#4ade80}
+.temp{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
+@media(max-width:560px){.temp{grid-template-columns:repeat(3,1fr)}}
+.temp div{background:rgba(0,0,0,.3);border-radius:12px;padding:10px}
+.temp span{display:block;font-size:15px;opacity:.85}.temp b{font-size:24px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{font-size:19px;font-weight:800;padding:10px 14px;border-radius:12px;background:#1b2836;color:#f4f7fa;cursor:pointer}
+.chip.long{border:3px solid #ff6b6b}.chip.short{border:3px solid #4ade80}.chip.pull{border:3px dashed #ffd54d}
+.chip small{display:block;font-size:15px;font-weight:400;opacity:.85}
 button.retry{font-size:18px;padding:10px 18px;border:0;border-radius:10px;background:#ffd54d;color:#222;font-weight:700;margin-top:8px}
 </style></head><body><div class="wrap">
 <p><a href="index.html">← 回首頁</a></p>
@@ -49,6 +59,32 @@ button.retry{font-size:18px;padding:10px 18px;border:0;border-radius:10px;backgr
 <div><span>監測狀態</span><b id="dashState">監測中</b></div>
 </div>
 <p class="small">🦉 貓頭鷹監測中：盤中每 30 秒更新股價；資料逾 2 分鐘未更新會跳紅色警示。借鏡截圖的儀表板與異常保護，本頁不串券商、不能自動下單。</p>
+
+
+<div class="planbox" id="todayPlan">
+<h2>📋 今日計畫（12/23 示範，明早 08:50 更新）</h2>
+<p class="small">以下為 2026-12-23 計畫示範（依使用者截圖），<b>不是 12/24 預測</b>。每個交易日早上 08:50 自動更新當日計畫：美股隔夜、市場溫度、台指期、今日選股。台股休市不更新。</p>
+<p style="font-size:30px;margin:6px 0"><b>12/23 偏空</b>　<span class="small">市場溫度 25 偏空・主攻做空・已做 0・13:15 平倉</span></p>
+<div class="temp">
+<div><span>道瓊</span><b>未取得</b></div>
+<div><span>那指</span><b class="down">-1.08%</b></div>
+<div><span>費半</span><b class="down">-4.57%</b></div>
+<div><span>台積電 ADR</span><b class="down">-3.06%</b></div>
+<div><span>美股綜合</span><b class="down">-3.27%</b></div>
+<div><span>市場溫度</span><b>25 偏空</b></div>
+<div><span>台指期開盤</span><b class="down">-0.05%</b></div>
+<div><span>台指期收盤</span><b class="up">+4.28%</b></div>
+<div><span>試搓上漲占比</span><b>42%</b></div>
+</div>
+<p class="small">溫度定主攻・期貨確認。美股綜合＝那指、費半、台積電 ADR 漲跌幅平均（示範值）；市場溫度 0–100，越低越偏空。查不到的資料標「未取得」，不編造。</p>
+<p><b>今日選股・紅多（做多）</b></p>
+<div class="chips"><button class="chip long" onclick="planPick('3706')">#1 3706<small>神達</small></button><button class="chip long" onclick="planPick('2451')">#2 2451<small>創見</small></button><button class="chip long" onclick="planPick('2645')">#3 2645<small>長榮航太</small></button><button class="chip long" onclick="planPick('1319')">#4 1319<small>東陽</small></button><button class="chip long" onclick="planPick('3005')">#5 3005<small>神基</small></button><button class="chip long" onclick="planPick('3023')">#6 3023<small>信邦</small></button></div>
+<p><b>今日選股・綠空（做空）</b></p>
+<div class="chips"><button class="chip short" onclick="planPick('3037')">#1 3037<small>欣興</small></button><button class="chip short" onclick="planPick('8021')">#2 8021<small>尖點</small></button><button class="chip short" onclick="planPick('2610')">#3 2610<small>華航</small></button><button class="chip short" onclick="planPick('2327')">#4 2327<small>國巨</small></button><button class="chip short" onclick="planPick('3044')">#5 3044<small>健鼎</small></button><button class="chip short" onclick="planPick('2466')">#6 2466<small>冠西電</small></button></div>
+<p><b>虛線・漲停回踩觀察</b></p>
+<div class="chips"><button class="chip pull" onclick="planPick('5388')">漲1 5388<small>中磊</small></button><button class="chip pull" onclick="planPick('3596')">漲2 3596<small>智易</small></button><button class="chip pull" onclick="planPick('6183')">漲3 6183<small>關貿</small></button><button class="chip pull" onclick="planPick('6526')">漲4 6526<small>達發</small></button></div>
+<p class="small">名次為建議優先順序：觸發時先做名次高的，一天最多 4 筆。點任一檔，下面顯示何時買賣計畫並帶入試算。進場：觸發提醒跳出後先看盤中進場檢查表確認，再手動限價進場；成交後立刻設停損／停利二擇一出場；13:15 平倉。非投資建議、不保證獲利。</p>
+</div>
 
 <h2>① 建議股票（點一檔）</h2>
 <div class="grid" id="stocks"></div>
@@ -283,6 +319,8 @@ async function customSearch(){
  loadQuote(d.code);
  plan.scrollIntoView({behavior:'smooth'});
 }
+
+function planPick(code){document.getElementById('customInput').value=code;customSearch()}
 document.getElementById('customInput').addEventListener('keydown',e=>{if(e.key==='Enter')customSearch()});
 function money(n){return Math.round(n).toLocaleString('zh-TW')}
 function calc(){
