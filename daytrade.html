@@ -24,12 +24,31 @@ button.calc{font-size:22px;padding:16px;border:0;border-radius:12px;background:#
 .custom{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
 .custom input{flex:1;min-width:200px;font-size:24px;padding:16px;margin:0}
 .custom button{font-size:22px;padding:16px 26px;border:0;border-radius:12px;background:#ffd54d;color:#222;font-weight:800;cursor:pointer}
+.dash{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+@media(max-width:560px){.dash{grid-template-columns:1fr 1fr}}
+.dash div{background:#1b2836;border:1px solid #33475e;border-radius:14px;padding:12px 14px}
+.dash span{display:block;font-size:15px;opacity:.8}.dash b{font-size:26px}
+.alert-ok{color:#4ade80}.alert-bad{color:#ff6b6b}
+.risk{border:2px solid #ffd54d}
+.switchrow{display:flex;align-items:center;gap:14px;font-size:22px;font-weight:800;padding:10px 0}
+.switchrow input{width:34px;height:34px;margin:0;accent-color:#ffd54d}
+.stopped{background:#4a1717;border:2px solid #ff6b6b;border-radius:14px;padding:14px 16px;font-size:22px;font-weight:800;margin:12px 0}
+.fresh{font-size:17px;margin-top:6px}
 button.retry{font-size:18px;padding:10px 18px;border:0;border-radius:10px;background:#ffd54d;color:#222;font-weight:700;margin-top:8px}
 </style></head><body><div class="wrap">
 <p><a href="index.html">← 回首頁</a></p>
 <h1>⚡ 當沖機器</h1>
 <p>資料日期：2026-12-23 盤後（次一交易日 2026-12-24 參考，12-25 休市）。點一檔股票，下面自動顯示何時買、何時賣，並帶入損益試算。</p>
-<div class="warn"><strong>警示：非投資建議、當沖高風險、不保證獲利。</strong>以下價格由 12/23 盤後資料推導，次日開盤需重新確認；開盤跳空、量能不足或價格已跑過追價區間就放棄，不要硬做。</div>
+<div class="warn"><strong>警示：非投資建議、當沖高風險、不保證獲利。</strong>以下價格由 12/23 盤後資料推導，次日開盤需重新確認；開盤跳空、量能不足或價格已跑過追價區間就放棄，不要硬做。<br><strong>這是分析監測工具，沒有串券商 API、不能自動下單</strong>，下單要你自己在券商 App 操作。</div>
+
+
+<div class="dash" id="dash">
+<div><span>今日候選</span><b id="dashTotal">–</b></div>
+<div><span>做多／做空／觀望</span><b id="dashDirs">–</b></div>
+<div><span>異常警示</span><b id="dashAlert" class="alert-ok">無</b></div>
+<div><span>監測狀態</span><b id="dashState">監測中</b></div>
+</div>
+<p class="small">🦉 貓頭鷹監測中：盤中每 30 秒更新股價；資料逾 2 分鐘未更新會跳紅色警示。借鏡截圖的儀表板與異常保護，本頁不串券商、不能自動下單。</p>
 
 <h2>① 建議股票（點一檔）</h2>
 <div class="grid" id="stocks"></div>
@@ -41,6 +60,17 @@ button.retry{font-size:18px;padding:10px 18px;border:0;border-radius:10px;backgr
 <button id="customBtn" onclick="customSearch()">查詢分析</button>
 </div>
 <p class="small">上市、上櫃代號都可以；填名稱查不到時請改填代號。查詢後自動生成何時買賣計畫並帶入下方試算。</p>
+
+
+<h2>風控框（先設定）</h2>
+<div class="card risk">
+<label>淨利停利目標（元）<input type="number" id="profitGoal" step="100" value="2000"></label>
+<label>每日最大虧損（元）<input type="number" id="maxLoss" step="100" value="2400"></label>
+<label>每單位張數（最多 4 單位）<input type="number" id="unitLots" step="1" min="1" value="1"></label>
+<div class="switchrow"><input type="checkbox" id="killSwitch" checked onchange="applyKill()"><label for="killSwitch" style="padding:0">Kill Switch 監測開關（關閉＝停止，不下單）</label></div>
+<div id="riskMsg" class="small"></div>
+<p class="small">設定存在這支手機的瀏覽器，不會同步到其他裝置。Kill Switch 關閉或資料過期時，計畫會顯示「已停止，不下單」。</p>
+</div>
 
 <h2>② 何時買、何時賣</h2>
 <div class="card" id="plan">先點上面一檔股票。</div>
@@ -57,7 +87,7 @@ button.retry{font-size:18px;padding:10px 18px;border:0;border-radius:10px;backgr
 <div id="result">選股票會自動帶入計畫價格，或自己改數字再按計算。證交稅以現股當沖賣出 0.15% 約略估算。</div>
 </div>
 
-<p class="small">算法：做多觸發＝突破 12/23 最高價（或站回 5 日均線），做空觸發＝跌破 12/23 最低價；追價區間＝觸發價 ±1%；停損＝進場價 ∓ 今日振幅一半；停利一＝進場價 ± 今日振幅，停利二＝±1.5 倍振幅（或近 10 日壓力）。支撐＝近 10 日最低、壓力＝近 10 日最高、關鍵點位＝5 日均線。來源：臺灣證券交易所 2026-12-23 收盤資料、Goodinfo。非投資建議。</p>
+<p class="small">算法：做多觸發＝突破 12/23 最高價（或站回 5 日均線），做空觸發＝跌破 12/23 最低價；追價區間＝觸發價 ±1%；停損＝進場價 ∓ 今日振幅一半；停利一＝進場價 ± 今日振幅，停利二＝±1.5 倍振幅（或近 10 日壓力）。支撐＝近 10 日最低、壓力＝近 10 日最高、關鍵點位＝5 日均線。BB 下軌＝最近 20 個交易日收盤的 20 日均線－2 倍標準差；海龜 N＝20 日 ATR（TR 取高低差與跳空較大者，Wilder 平滑）；下一加倉價＝觸發價 ±0.5N（海龜加碼法）；單位建議依每日最大虧損 ÷ 每單位停損風險估算，最多 4 單位。來源：臺灣證券交易所 2026-12-23 收盤資料、Goodinfo。非投資建議。</p>
 </div>
 <script>
 const S=[
@@ -76,10 +106,54 @@ S.forEach((s,i)=>{
  b.innerHTML=`<b>${s.name} ${s.code}</b><br>收盤 ${s.close} 元 <span class="${s.chg>=0?'up':'down'}">${s.chg>=0?'+':''}${s.chg}%</span><br>成交量 ${s.vol} 張・振幅 ${s.amp}%<br><span class="tag ${s.dir}">${s.dirText}</span><br>${s.reason}`;
  b.onclick=()=>select(i);box.appendChild(b);
 });
+document.getElementById('dashTotal').textContent=S.length+' 檔';
+document.getElementById('dashDirs').textContent=S.filter(x=>x.dir==='long').length+'／'+S.filter(x=>x.dir==='short').length+'／'+S.filter(x=>x.dir==='wait').length;
+let lastQuote=null,currentPlan=null;
+function riskVals(){return{goal:+document.getElementById('profitGoal').value||0,maxLoss:+document.getElementById('maxLoss').value||0,unitLots:Math.max(1,+document.getElementById('unitLots').value||1),on:document.getElementById('killSwitch').checked}}
+function saveRisk(){try{localStorage.setItem('daytradeRisk',JSON.stringify(riskVals()))}catch(e){}}
+function loadRisk(){try{const r=JSON.parse(localStorage.getItem('daytradeRisk')||'null');if(!r)return;document.getElementById('profitGoal').value=r.goal;document.getElementById('maxLoss').value=r.maxLoss;document.getElementById('unitLots').value=r.unitLots;document.getElementById('killSwitch').checked=r.on!==false}catch(e){}}
+loadRisk();
+['profitGoal','maxLoss','unitLots'].forEach(id=>document.getElementById(id).addEventListener('input',()=>{saveRisk();renderAnalysis();calc()}));
+function stopped(){return !riskVals().on}
+function dataAgeSec(){return lastQuote&&lastQuote.quoteTs?Math.floor(Date.now()/1000-lastQuote.quoteTs):null}
+function dataStale(){const a=dataAgeSec();return a!=null&&a>120}
+function applyKill(){saveRisk();updateDash();renderAnalysis()}
+function updateDash(){
+ const a=dataAgeSec(),alert=document.getElementById('dashAlert'),state=document.getElementById('dashState');
+ if(stopped()){alert.textContent='Kill Switch 關閉';alert.className='alert-bad';state.textContent='已停止'}
+ else if(dataStale()){alert.textContent='資料過期';alert.className='alert-bad';state.textContent='監測中'}
+ else if(lastQuote&&lastQuote.error){alert.textContent='無資料';alert.className='alert-bad';state.textContent='監測中'}
+ else{alert.textContent='無';alert.className='alert-ok';state.textContent='監測中'}
+ const fm=document.getElementById('freshMsg');
+ if(fm&&a!=null){fm.innerHTML=dataStale()?'<span class="alert-bad"><b>資料過期，不下單</b>（資料時間距今 '+a+' 秒，逾 2 分鐘；盤後本來就會過期）</span>':'資料時間距今 '+a+' 秒（2 分鐘內，正常）'}
+}
+setInterval(updateDash,5000);
+function analysisHTML(){
+ if(!currentPlan)return'';
+ const d=lastQuote&&!lastQuote.error?lastQuote:null,r=riskVals();
+ const bb=d&&d.bbLower!=null?d.bbLower:null,N=d&&d.turtleN!=null?d.turtleN:null;
+ const dist=bb!=null&&d?fmt(d.price-bb):null;
+ const distPct=bb!=null&&d?fmt((d.price-bb)/bb*100):null;
+ const nextAdd=N!=null?fmt(currentPlan.planDir==='long'?currentPlan.trigger+0.5*N:currentPlan.trigger-0.5*N):null;
+ const riskPerUnit=Math.abs(currentPlan.trigger-currentPlan.stop)*r.unitLots*1000;
+ let units=r.maxLoss>0&&riskPerUnit>0?Math.floor(r.maxLoss/riskPerUnit):0;units=Math.max(0,Math.min(4,units));
+ const stopBanner=stopped()?'<div class="stopped">⛔ 已停止，不下單（Kill Switch 關閉）</div>':(dataStale()?'<div class="stopped">⛔ 資料過期，不下單（逾 2 分鐘未更新）</div>':'');
+ return stopBanner+'<div class="kv" style="margin-top:12px">'
+ +'<div><span>BB 下軌（20日均線－2倍標準差）</span><b>'+(bb!=null?bb:'載入中…')+'</b></div>'
+ +'<div><span>距 BB 下軌</span><b>'+(dist!=null?dist+' 元（'+distPct+'%）':'載入中…')+'</b></div>'
+ +'<div><span>海龜 N（20日 ATR）</span><b>'+(N!=null?N:'載入中…')+'</b></div>'
+ +'<div><span>單位建議（每單位 '+r.unitLots+' 張，最多4單位）</span><b>0／4 單位，建議最多 '+units+' 單位</b></div>'
+ +'<div><span>下一加倉價（觸發 ±0.5N）</span><b>'+(nextAdd!=null?nextAdd:'載入中…')+'</b></div>'
+ +'<div><span>停損價</span><b>'+currentPlan.stop+'</b></div>'
+ +'</div><p class="small">淨利停利目標 '+money(r.goal)+' 元、每日最大虧損 '+money(r.maxLoss)+' 元；每單位停損風險約 '+money(riskPerUnit)+' 元（未含費用），單位建議＝最大虧損 ÷ 每單位風險，上限 4 單位。未進場前單位為 0／4。</p>'
+ +'<div class="fresh" id="freshMsg"></div>';
+}
+function renderAnalysis(){const el=document.getElementById('analysis');if(el){el.innerHTML=analysisHTML();updateDash()}}
 function select(i){
  const s=S[i];
  document.querySelectorAll('.stock').forEach(e=>e.classList.remove('sel'));
  document.getElementById('st'+i).classList.add('sel');
+ currentPlan={planDir:s.planDir,trigger:s.trigger,stop:s.stop};lastQuote=null;
  const buySell=s.planDir==='long'?'何時買：突破觸發價才買；何時賣：到停利價賣出、跌到停損價立刻賣出':'何時賣（先賣）：跌破觸發價才賣；何時買回：到停利價買回、漲到停損價立刻買回';
  document.getElementById('plan').innerHTML=`<h3 style="font-size:25px;margin:4px 0">${s.name} ${s.code}｜${s.dirText}</h3>
  <div class="live">
@@ -91,7 +165,8 @@ function select(i){
  <div><span>${s.planDir==='long'?'追價上限（超過不追）':'追空下限（低於不追）'}</span><b>${s.chase}</b></div>
  <div><span>停損價</span><b>${s.stop}</b></div>
  <div><span>停利一／停利二</span><b>${s.target1}／${s.target2}</b></div>
- </div><p>⏰ 時間窗：${s.time}</p><p>🚫 放棄條件：${s.giveup}</p>`;
+ </div><div id="analysis"></div><p>⏰ 時間窗：${s.time}</p><p>🚫 放棄條件：${s.giveup}</p>`;
+ renderAnalysis();
  document.getElementById('dir').value=s.planDir;
  document.getElementById('entry').value=s.trigger;
  document.getElementById('stop').value=s.stop;
@@ -115,6 +190,7 @@ async function fetchQuote(code){
   const d=await r.json();
   if(!r.ok||d.error)throw new Error(d.error||('回應 '+r.status));
   if(currentCode!==code)return;
+  lastQuote=d;renderAnalysis();
   const cls=d.change>=0?'up':'down',sign=d.change>=0?'+':'';
   lp.innerHTML=`<span class="${cls}">${d.price}</span>`;
   lm.innerHTML=`<span class="${cls}">${sign}${d.change}（${sign}${d.changePct}%）</span><br>${d.date} ${d.time}・高 ${d.high} 低 ${d.low}<br>昨收 ${d.prevClose}・每30秒自動更新，來源 Yahoo Finance 可能有延遲`;
@@ -123,6 +199,7 @@ async function fetchQuote(code){
   drawChart(d);
  }catch(e){
   if(currentCode!==code)return;
+  lastQuote={error:true};updateDash();
   lp.textContent='讀取失敗';
   lm.textContent='股價暫時拿不到，請稍後重試。';
   ct.textContent='當日走勢圖讀取失敗';
@@ -182,6 +259,7 @@ async function customSearch(){
  const target1=fmt(long?trigger+amp:trigger-amp);
  const target2=fmt(long?trigger+amp*1.5:trigger-amp*1.5);
  const dirText=long?'做多（自選）':'做空（自選）';
+ currentPlan={planDir:long?'long':'short',trigger:trigger,stop:stop};lastQuote=d;
  const buySell=long?'何時買：突破觸發價（今日最高）才買；何時賣：到停利價賣出、跌到停損價立刻賣出':'何時賣（先賣）：跌破觸發價（今日最低）才賣；何時買回：到停利價買回、漲到停損價立刻買回';
  plan.innerHTML=`<h3 style="font-size:25px;margin:4px 0">${d.name||d.code} ${d.code}｜${dirText}</h3>
  <div class="live">
@@ -194,8 +272,9 @@ async function customSearch(){
  <div><span>${long?'追價上限（超過不追）':'追空下限（低於不追）'}</span><b>${chase}</b></div>
  <div><span>停損價</span><b>${stop}</b></div>
  <div><span>停利一／停利二</span><b>${target1}／${target2}</b></div>
- </div><p>⏰ 時間窗：09:00–09:15 看開盤區間，${long?'突破觸發價且站穩':'跌破觸發價且站不回'}才考慮進場</p>
+ </div><div id="analysis"></div><p>⏰ 時間窗：09:00–09:15 看開盤區間，${long?'突破觸發價且站穩':'跌破觸發價且站不回'}才考慮進場</p>
  <p>🚫 放棄條件：價格已跑過${long?'追價上限':'追空下限'}、開盤跳空過大或量能不足，就放棄不要硬做</p>`;
+ renderAnalysis();
  document.getElementById('dir').value=long?'long':'short';
  document.getElementById('entry').value=trigger;
  document.getElementById('stop').value=stop;
@@ -216,6 +295,6 @@ function calc(){
  const netWin=reward-feeWin-taxWin,netLose=-(risk+feeLose+taxLose);
  const rr=netWin/Math.abs(netLose),be=100/(1+rr);
  const bePrice=dir==='long'?e*(1+feeRate*2+0.0015):e*(1-feeRate*2-0.0015);
- r.textContent=`預估獲利（到停利，約）：${money(netWin)} 元\n預估虧損（到停損，約）：${money(netLose)} 元\n淨風報比：1 : ${rr.toFixed(2)}\n損益兩平勝率（約）：${be.toFixed(1)}%\n損益兩平價（約）：${bePrice.toFixed(2)} 元\n提醒：未計滑價、借券費與最低手續費；風報比低於1不建議硬做。`;
+ r.textContent=`預估獲利（到停利，約）：${money(netWin)} 元\n預估虧損（到停損，約）：${money(netLose)} 元\n淨風報比：1 : ${rr.toFixed(2)}\n損益兩平勝率（約）：${be.toFixed(1)}%\n損益兩平價（約）：${bePrice.toFixed(2)} 元\n提醒：未計滑價、借券費與最低手續費；風報比低於1不建議硬做。`+(riskVals().goal>0?(netWin>=riskVals().goal?'\n✅ 到停利淨利約 '+money(netWin)+' 元，達到淨利停利目標 '+money(riskVals().goal)+' 元。':'\n到停利淨利約 '+money(netWin)+' 元，未達淨利停利目標 '+money(riskVals().goal)+' 元，可考慮加單位（最多4）或放棄。'):'')+(stopped()?'\n⛔ Kill Switch 關閉：已停止，不下單。':'')+(dataStale()?'\n⛔ 資料過期，不下單。':'');
 }
 </script></body></html>
