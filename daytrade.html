@@ -1,130 +1,95 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>當沖知識與紀律</title>
+<title>當沖機器</title>
 <style>
-*{box-sizing:border-box}body{font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;background:#101820;color:#f4f7fa;margin:0;line-height:1.75;font-size:19px}
-.wrap{max-width:860px;margin:auto;padding:28px 18px 60px}h1{font-size:38px;line-height:1.3;margin:10px 0}h2{font-size:28px;color:#ffd54d;margin-top:36px}h3{font-size:23px;color:#8fd3ff}
-a{color:#ffd54d}.card{background:#1b2836;border:1px solid #33475e;border-radius:18px;padding:20px;margin:16px 0}.warn{background:#4a1717;border:2px solid #ff6b6b;border-radius:18px;padding:20px;font-size:20px}
-.tag{display:inline-block;background:#26384d;border-radius:999px;padding:4px 14px;margin:3px}.small{font-size:16px;opacity:.85}
-label{display:block;padding:10px 0}input[type=checkbox]{width:24px;height:24px;vertical-align:-4px;margin-right:10px}
-input[type=number],select{font-size:20px;padding:12px;border-radius:10px;border:1px solid #557;width:100%;margin:6px 0 14px;background:#fff;color:#111}
-button{font-size:21px;padding:14px 24px;border:0;border-radius:12px;background:#ffd54d;color:#222;font-weight:700;width:100%}
-#result{background:#0d2b1d;border-radius:14px;padding:16px;margin-top:16px;white-space:pre-line}
-table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #33475e;padding:10px;text-align:left;vertical-align:top}
+*{box-sizing:border-box}body{font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;background:#101820;color:#f4f7fa;margin:0;line-height:1.7;font-size:19px}
+.wrap{max-width:860px;margin:auto;padding:24px 16px 60px}h1{font-size:40px;margin:8px 0}h2{font-size:28px;color:#ffd54d;margin:30px 0 12px}
+a{color:#ffd54d}.warn{background:#4a1717;border:2px solid #ff6b6b;border-radius:18px;padding:18px;font-size:19px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.grid{grid-template-columns:1fr}}
+.stock{background:#1b2836;border:2px solid #33475e;border-radius:18px;padding:18px;text-align:left;color:#f4f7fa;width:100%;font-size:19px;cursor:pointer}
+.stock.sel{border-color:#ffd54d;background:#26384d}.stock b{font-size:24px}.up{color:#ff6b6b}.down{color:#4ade80}
+.tag{display:inline-block;border-radius:999px;padding:3px 14px;margin:4px 4px 4px 0;font-weight:700}
+.long{background:#5a1f1f;color:#ffb3b3}.short{background:#123d24;color:#8ff0b3}.wait{background:#4d4312;color:#ffe58a}
+.card{background:#1b2836;border:1px solid #33475e;border-radius:18px;padding:20px;margin:14px 0}
+label{display:block;padding:8px 0}input,select{font-size:21px;padding:13px;border-radius:10px;border:1px solid #557;width:100%;margin:6px 0 12px;background:#fff;color:#111}
+button.calc{font-size:22px;padding:16px;border:0;border-radius:12px;background:#ffd54d;color:#222;font-weight:800;width:100%}
+#result{background:#0d2b1d;border-radius:14px;padding:16px;margin-top:16px;white-space:pre-line;font-size:20px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kv div{background:rgba(0,0,0,.25);border-radius:12px;padding:10px 14px}.kv span{display:block;font-size:15px;opacity:.8}.kv b{font-size:22px}
+.small{font-size:16px;opacity:.85}
 </style></head><body><div class="wrap">
 <p><a href="index.html">← 回首頁</a></p>
-<h1>⚡ 當沖知識與紀律</h1>
-<p>整理自 Threads（脆）、PTT Stock 板、Dcard 股票／理財板與公開教學資料，用自己的話摘要。資料整理日期：2026-12-23。</p>
-<div class="warn"><strong>風險警示：</strong>當沖是高風險交易，可能在一天內虧損大筆金額，甚至因沒沖掉而需全額交割、借券或違約。本頁只整理公開討論與教育資訊，<strong>不是投資建議、不保證獲利</strong>，不推薦任何標的或買賣時點。請先用模擬或極小部位驗證，並自行評估承受能力。</div>
+<h1>⚡ 當沖機器</h1>
+<p>資料日期：2026-12-23 盤後（次一交易日 2026-12-24 參考，12-25 休市）。點一檔股票，下面自動顯示何時買、何時賣，並帶入損益試算。</p>
+<div class="warn"><strong>警示：非投資建議、當沖高風險、不保證獲利。</strong>以下價格由 12/23 盤後資料推導，次日開盤需重新確認；開盤跳空、量能不足或價格已跑過追價區間就放棄，不要硬做。</div>
 
-<h2>先懂制度：現股當沖資格與交割</h2>
-<div class="card"><ul>
-<li>資格：受託買賣帳戶開立滿 3 個月、最近一年委託買賣成交達 10 筆（含）以上，並簽概括授權同意書與風險預告書；已開信用帳戶者有例外規定。</li>
-<li>同一帳戶、同一交易日買賣同一檔且數量相同部分，按差價交割；可先買後賣，也可先賣後買（須為公告可先賣標的）。</li>
-<li>普通交易 09:00–13:30；普通交易與盤後定價交易之間的反向交易也可沖銷。零股不適用現股當沖。</li>
-<li>先買後賣沒賣掉：T+2 要付全額。先賣後買沒買回：可能改融券／借券交割或由券商處理，費用與風險由投資人承擔。</li>
-<li>現股當沖賣出證交稅目前為 0.15%（千分之 1.5），法定優惠到 2027-12-31；手續費另計，依券商折扣。</li>
-</ul><p class="small">來源：<a href="https://www.twse.com.tw/zh/products/system/day-trading.html">臺灣證券交易所當日沖銷交易專區</a>；<a href="https://opop.tw/stock-day-trading-how-to-start/">OP 投資理財學院整理（2026-11 查核）</a>。實際資格、額度與標的以開戶券商及證交所／櫃買中心公告為準。</p></div>
+<h2>① 建議股票（點一檔）</h2>
+<div class="grid" id="stocks"></div>
+<p class="small">挑選原則：成交量大、振幅夠、流動性好。大盤 12/23 重挫 3.61%，多數候選偏觀望／偏空，逆勢做多要等確認。</p>
 
-<h2>三種常見型態</h2>
-<div class="card"><h3>1. ORB：開盤區間突破</h3>
-<p><span class="tag">09:00–09:15 觀察</span><span class="tag">突破確認</span><span class="tag">量能＋VWAP</span></p>
-<ul><li><strong>進場條件：</strong>先記開盤前 15 分鐘高點與低點；價格帶量突破高點且站上 VWAP，偏多觀察；跌破低點且在 VWAP 下方，偏空觀察。</li>
-<li><strong>確認方式：</strong>不要只看一根影線穿過；等 1 分 K 收在區間外、量能放大、相對強弱與大盤方向一致。</li>
-<li><strong>放棄條件：</strong>突破後快速回到區間、VWAP 擋在進場與目標之間、已追過計畫追價區間、區間太寬導致停損過大。</li>
-<li><strong>停損概念：</strong>回到區間中點或另一側，代表突破假設失效；進場前先算風險。</li></ul></div>
+<h2>② 何時買、何時賣</h2>
+<div class="card" id="plan">先點上面一檔股票。</div>
 
-<div class="card"><h3>2. VWAP 回測</h3>
-<p>VWAP 是成交量加權平均價，可視為當天市場平均成本。</p>
-<ul><li><strong>進場條件：</strong>趨勢已形成，價格回測 VWAP 不破、量縮後再轉強，才考慮順勢；做空則反彈不過 VWAP。</li>
-<li><strong>確認方式：</strong>回測時不破關鍵低點、重新站回短均或突破回測高點；相對強弱不能明顯轉弱。</li>
-<li><strong>放棄條件：</strong>帶量跌破 VWAP 後站不回、反覆穿越 VWAP 形成多空雙巴、回測變成趨勢反轉。</li></ul></div>
-
-<div class="card"><h3>3. 倒貨反轉／隔日沖偏空（先賣後買）</h3>
-<ul><li><strong>背景：</strong>前日大漲或尾盤拉高，隔日開高後賣壓湧現，可能是隔日沖倒貨；散戶追高容易接在高點。</li>
-<li><strong>進場條件：</strong>反彈不過 VWAP（量縮漲不動）或跌破開盤低點，才算偏空觸發；先賣後買須確認標的可先賣。</li>
-<li><strong>確認方式：</strong>相對強弱轉弱、反彈高點降低、跌破開盤區間低點後無法收回。</li>
-<li><strong>放棄條件：</strong>帶量站上 VWAP 或突破前日高點，就放棄做空；價格已跌過追空下限，不追。</li></ul>
-<p class="small">案例觀念來自使用者分享的《今日 Muse 當沖檢討》神基 3005：計畫觸發 122、追空下限 121、停損 124.5、停利一 118.5；實際賣在 120，超過追價區間，風報比被破壞，最後 -3,025 元。重點不是策略名稱，而是執行不能偏離計畫。</p></div>
-
-<h2>紀律規則</h2>
-<div class="card"><ol>
-<li><strong>先寫計畫再下單：</strong>觸發價、追價上限／下限、停損、停利、股數、最大虧損，盤前寫好。</li>
-<li><strong>超過追價區間不追：</strong>價格跑掉就放棄；用更差價格進場，會同時放大風險、縮小報酬。</li>
-<li><strong>風報比先算淨值：</strong>把手續費與證交稅扣掉後，目標報酬至少約為風險 1 倍以上再考慮；風報比越低，需要的勝率越高。</li>
-<li><strong>勝率門檻：</strong>損益兩平勝率約＝風險÷（風險＋報酬）。例如淨風報 1:1.16，勝率要高於約 46% 才可能打平，還未計滑價與失誤。</li>
-<li><strong>相對強弱確認：</strong>個股方向要與大盤、族群一致；逆勢硬做容易被雙巴。</li>
-<li><strong>單筆與單日虧損上限：</strong>進場前決定最多虧多少；到上限就停手，不凹單、不攤平、不報復交易。</li>
-<li><strong>沒得做不要硬做：</strong>沒有觸發、量不足、開太高、看不懂盤勢，就空手。少做也是策略。</li>
-<li><strong>當沖不留倉凹單：</strong>看錯就照停損；留倉前先確認交割金足夠，不能把當沖變成長期套牢。</li>
-</ol></div>
-
-<h2>盤前檢查清單（可勾選）</h2>
-<div class="card" id="checklist">
-<label><input type="checkbox">今天大盤／期貨方向與重要消息已看</label>
-<label><input type="checkbox">標的成交量足夠、可當沖／可先賣已確認</label>
-<label><input type="checkbox">觸發價、追價區間、停損、停利已寫好</label>
-<label><input type="checkbox">淨風報比合格，最大虧損在上限內</label>
-<label><input type="checkbox">相對強弱與族群方向一致</label>
-<label><input type="checkbox">交割帳戶金額足夠應付沒沖掉的情況</label>
-<label><input type="checkbox">情緒穩定，沒打算凹單或報復交易</label>
-<p class="small">勾選只存在這台裝置的瀏覽器畫面，重新整理會清除。</p></div>
-
-<h2>盤中流程時間軸</h2>
-<div class="card"><table>
-<tr><th>時間</th><th>做什麼</th></tr>
-<tr><td>08:30–09:00</td><td>看試撮、期貨、國際盤；確認候選標的與計畫，不急著下單。</td></tr>
-<tr><td>09:00–09:15</td><td>記錄 ORB 開盤區間高低點、VWAP、量能與相對強弱。</td></tr>
-<tr><td>09:15–10:30</td><td>只等計畫觸發；突破或回測確認後才進場，超過追價區間放棄。</td></tr>
-<tr><td>10:30–12:00</td><td>量能常轉弱，減少追價；已有部位照停損停利管理。</td></tr>
-<tr><td>12:00–13:20</td><td>處理未平倉部位，避免收盤前被迫成交；不開沒把握的新倉。</td></tr>
-<tr><td>13:30 後</td><td>確認沖銷與交割金額，寫盤後檢討。</td></tr></table></div>
-
-<h2>風報比／損益試算</h2>
+<h2>③ 風報比／損益試算</h2>
 <div class="card">
 <label>方向<select id="dir"><option value="long">做多（先買後賣）</option><option value="short">做空（先賣後買）</option></select></label>
 <label>進場價<input type="number" id="entry" step="0.1" value="122"></label>
 <label>停損價<input type="number" id="stop" step="0.1" value="124.5"></label>
 <label>停利價<input type="number" id="target" step="0.1" value="118.5"></label>
-<label>股數<input type="number" id="shares" step="100" value="1000"></label>
+<label>張數（1 張＝1000 股）<input type="number" id="lots" step="1" value="1"></label>
 <label>手續費率（%）<input type="number" id="fee" step="0.001" value="0.1425"></label>
-<button onclick="calc()">計算</button><div id="result">輸入後按計算。稅率以現股當沖賣出 0.15% 約略估算，實際依券商與法規。</div></div>
+<button class="calc" onclick="calc()">計算損益</button>
+<div id="result">選股票會自動帶入計畫價格，或自己改數字再按計算。證交稅以現股當沖賣出 0.15% 約略估算。</div>
+</div>
 
-<h2>盤後檢討模板</h2>
-<div class="card"><p>《今日當沖檢討》</p><ul>
-<li>標的／方向／損益：＿＿＿＿</li><li>原計畫：觸發＿＿、追價區間＿＿、停損＿＿、停利＿＿、風報比＿＿</li>
-<li>實際執行：進場＿＿、出場＿＿，是否照規則？</li><li>做對的地方：＿＿＿＿</li><li>違規或情緒：追價／凹單／攤平／報復交易／其他＿＿</li>
-<li>明天修正一件事：＿＿＿＿</li><li>統計：觸發＿＿檔、勝率＿＿%、淨損益＿＿元</li></ul></div>
-
-<h2>討論區觀點摘要</h2>
-<div class="card"><h3>Threads（脆）</h3><ul>
-<li>交易日誌型貼文強調盤前 30 秒檢查、價格是否在計畫區間、量能方向與進場前確認；也有用 Muse 自製選股／檢查系統的分享。<a href="https://www.threads.com/@ian._.02_19/post/DhIQSjqElHZ">來源：ian._.02_19，2026-12-19</a></li>
-<li>佳世達、神達等個股日誌顯示小部位、明確買賣價與淨利記錄，重點在逐筆檢討而非只曬獲利。<a href="https://www.threads.com/@ian._.02_19/post/DhM6zyGkqwm">佳世達日誌，2026-12-21</a>；<a href="https://www.threads.com/@swdc.ca/post/DhPvtE_mHia">神達日誌，2026-12-22</a></li>
-<li>英文 ORB 教學串整理 15 分鐘開盤區間突破，提醒假突破與確認的重要性。<a href="https://www.threads.com/@tsugitrades/post/DgN5lGaE_H4">來源：tsugitrades，2026-11-27</a></li></ul>
-<h3>PTT Stock 板</h3><ul>
-<li>停損討論的共同點：停損要在進場前依可承受損失設定，凹到受不了才砍不叫紀律；倉位與停損是散戶少數能控制的變數。<a href="https://www.ptt.cc/bbs/Stock/M.1795450911.A.9BC.html">PTT Stock 停損紀律討論，2026-11-24</a></li>
-<li>期貨心得文提醒：入場同時設觸價停損、順勢不逆勢、多空雙巴時不要反覆換方向、不要凹單。<a href="https://www.ptt.cc/bbs/Stock/M.1797502847.A.6F3.html">PTT Stock 心得文，2026-12-17</a></li></ul>
-<h3>Dcard 股票／理財板</h3><ul>
-<li>低頻當沖分享主張只做帶量、跳空、突破整理平台的順勢機會，開太高不追；賠錢常因手癢每天都想沖。<a href="https://www.dcard.tw/f/money/p/234251570">Dcard 理財板</a></li>
-<li>新手紀律文提醒：選有量有話題標的、開盤漲幅過高要考慮、設定停損停利、當沖不要留倉凹單。<a href="https://www.dcard.tw/f/stock/p/255750166">Dcard 股票板</a></li>
-<li>「無本當沖」討論提醒：當沖不是無本，部位越大波動損益越大；要先確保交割金、選流動性足夠標的，並避開隔日沖倒貨陷阱。<a href="https://www.dcard.tw/f/stock/p/237332367">Dcard 股票板</a></li></ul>
-<h3>公開教學</h3><ul>
-<li>ORB 教學強調固定觀察視窗、突破 K 線守住、量能與 VWAP 同側確認，並拒絕多數不合格突破。<a href="https://littlebirdtrading.com/zh-hant/library/opening-range-breakout-playbook">Little Bird Trading ORB 手冊</a>；<a href="https://hackmd.io/@jungkang/HJ-pE7Z6gx">台股 ORB 監控實作筆記</a></li></ul>
-<p class="small">討論區內容為個人經驗，可能有倖存者偏差與未驗證績效；本頁只取共同紀律觀念，不保證任何策略有效。</p></div>
-
-<footer class="small"><p><a href="index.html">回首頁</a>｜<a href="stocks.html">每日投資資訊</a></p><p>整理日期 2026-12-23。非投資建議，投資有風險。</p></footer>
+<p class="small">算法：做多觸發＝突破 12/23 最高價（或站回 5 日均線），做空觸發＝跌破 12/23 最低價；追價區間＝觸發價 ±1%；停損＝進場價 ∓ 今日振幅一半；停利一＝進場價 ± 今日振幅，停利二＝±1.5 倍振幅（或近 10 日壓力）。支撐＝近 10 日最低、壓力＝近 10 日最高、關鍵點位＝5 日均線。來源：臺灣證券交易所 2026-12-23 收盤資料、Goodinfo。非投資建議。</p>
 </div>
 <script>
+const S=[
+{name:"台積電",code:"2330",close:2065,chg:-3.73,vol:"23,877",amp:3.5,dir:"wait",dirText:"觀望偏空",reason:"權值龍頭大跌3.73%、跌破2100，量大但趨勢弱，等止跌或跌破低點再說",planDir:"short",trigger:2060,chase:2040,stop:2098,target1:1985,target2:1948,time:"09:00–09:15 看開盤區間，跌破2060且站不回才考慮做空",giveup:"站回2125（今日開盤）或帶量拉回2135以上，放棄做空"},
+{name:"台塑",code:"1301",close:58.2,chg:-0.68,vol:"15,177",amp:2.9,dir:"wait",dirText:"觀望",reason:"相對抗跌、近5日仍漲，量夠但振幅小，等突破59.8再看",planDir:"long",trigger:59.8,chase:60.4,stop:58.95,target1:61.5,target2:62.35,time:"09:15後突破59.8且量放大才考慮做多",giveup:"跌破58.1（今日低點）或突破後快速跌回59以下，放棄"},
+{name:"華邦電",code:"2344",close:100,chg:-3.85,vol:"52,232",amp:6.2,dir:"short",dirText:"做空偏空",reason:"收最低100、法人合計賣超4,183張，振幅6.2%夠大但風險高",planDir:"short",trigger:100,chase:99,stop:103.3,target1:93.5,target2:90.3,time:"09:00–09:15 跌破100且反彈不過100才考慮做空",giveup:"站回104.3（5日均線）或開高帶量，放棄做空"},
+{name:"華南金",code:"2880",close:35.45,chg:1.87,vol:"175,139",amp:3.6,dir:"long",dirText:"做多",reason:"大盤大跌日逆勢漲1.87%、量175,139張居前，相對強勢",planDir:"long",trigger:35.85,chase:36.2,stop:35.23,target1:37.1,target2:37.73,time:"09:15後突破35.85且量持續才考慮做多",giveup:"跌破34.6（今日低點）或金融股同步轉弱，放棄"},
+{name:"力積電",code:"6770",close:47.25,chg:-1.15,vol:"75,684",amp:5.5,dir:"wait",dirText:"觀望",reason:"量75,684張、法人買超1,935張，但收在最低，站回5日均線才轉強",planDir:"long",trigger:48.12,chase:48.6,stop:46.8,target1:50.77,target2:52.1,time:"站回48.12（5日均線）且量放大才考慮做多",giveup:"跌破47.25續創低或站回後快速跌回，放棄"},
+{name:"台塑化",code:"6505",close:75,chg:1.76,vol:"45,426",amp:7.3,dir:"long",dirText:"做多",reason:"逆勢漲1.76%、振幅7.3%大、量45,426張，波動夠當沖",planDir:"long",trigger:78.9,chase:79.7,stop:76.2,target1:84.2,target2:84.3,time:"09:15後突破78.9才考慮做多，沒突破不追",giveup:"跌破73.5（今日低點）或突破78.9後跌回75以下，放棄"},
+{name:"兆赫",code:"2485",close:38,chg:4.4,vol:"44,819",amp:7.1,dir:"long",dirText:"做多（防追高）",reason:"漲4.4%、振幅7.1%、量44,819張強勢，但離壓力38.8很近",planDir:"long",trigger:38.8,chase:39.2,stop:37.5,target1:41.4,target2:42.7,time:"突破38.8且量放大才考慮，開太高不追",giveup:"跌破36.2（今日低點）或開盤已漲過39.2，放棄"},
+{name:"神達",code:"3706",close:73,chg:0.97,vol:"23,584",amp:3.2,dir:"long",dirText:"做多",reason:"收最高73、逆勢小漲、量23,584張，突破73續強",planDir:"long",trigger:73.5,chase:73.7,stop:71.85,target1:75.8,target2:76.95,time:"09:15後站穩73.5以上才考慮做多",giveup:"跌破70.7（今日低點）或站上73.5後快速跌回，放棄"}
+];
+const box=document.getElementById('stocks');
+S.forEach((s,i)=>{
+ const b=document.createElement('button');b.className='stock';b.id='st'+i;
+ b.innerHTML=`<b>${s.name} ${s.code}</b><br>收盤 ${s.close} 元 <span class="${s.chg>=0?'up':'down'}">${s.chg>=0?'+':''}${s.chg}%</span><br>成交量 ${s.vol} 張・振幅 ${s.amp}%<br><span class="tag ${s.dir}">${s.dirText}</span><br>${s.reason}`;
+ b.onclick=()=>select(i);box.appendChild(b);
+});
+function select(i){
+ const s=S[i];
+ document.querySelectorAll('.stock').forEach(e=>e.classList.remove('sel'));
+ document.getElementById('st'+i).classList.add('sel');
+ const buySell=s.planDir==='long'?'何時買：突破觸發價才買；何時賣：到停利價賣出、跌到停損價立刻賣出':'何時賣（先賣）：跌破觸發價才賣；何時買回：到停利價買回、漲到停損價立刻買回';
+ document.getElementById('plan').innerHTML=`<h3 style="font-size:25px;margin:4px 0">${s.name} ${s.code}｜${s.dirText}</h3><p>${buySell}</p>
+ <div class="kv">
+ <div><span>進場觸發價</span><b>${s.trigger}</b></div>
+ <div><span>${s.planDir==='long'?'追價上限（超過不追）':'追空下限（低於不追）'}</span><b>${s.chase}</b></div>
+ <div><span>停損價</span><b>${s.stop}</b></div>
+ <div><span>停利一／停利二</span><b>${s.target1}／${s.target2}</b></div>
+ </div><p>⏰ 時間窗：${s.time}</p><p>🚫 放棄條件：${s.giveup}</p>`;
+ document.getElementById('dir').value=s.planDir;
+ document.getElementById('entry').value=s.trigger;
+ document.getElementById('stop').value=s.stop;
+ document.getElementById('target').value=s.target1;
+ calc();
+ document.getElementById('plan').scrollIntoView({behavior:'smooth'});
+}
 function money(n){return Math.round(n).toLocaleString('zh-TW')}
 function calc(){
- const dir=document.getElementById('dir').value,e=+entry.value,s=+stop.value,t=+target.value,sh=+shares.value,feeRate=+fee.value/100;
- if(!e||!s||!t||!sh){result.textContent='請填完整數字。';return}
- const risk=Math.abs(e-s)*sh, reward=Math.abs(t-e)*sh;
- const sellPrice=dir==='long'?t:e, sellPriceStop=dir==='long'?s:e;
- const feeWin=(e+t)*sh*feeRate, taxWin=sellPrice*sh*0.0015;
- const feeLose=(e+s)*sh*feeRate, taxLose=sellPriceStop*sh*0.0015;
- const netWin=reward-feeWin-taxWin, netLose=-(risk+feeLose+taxLose);
- const rr=netWin/Math.abs(netLose), breakeven=100/(1+rr);
- result.textContent='毛風險：'+money(risk)+' 元\n毛報酬：'+money(reward)+' 元\n停利淨損益（約）：'+money(netWin)+' 元\n停損淨損益（約）：'+money(netLose)+' 元\n淨風報比：1 : '+rr.toFixed(2)+'\n損益兩平勝率（約）：'+breakeven.toFixed(1)+'%\n提醒：未計滑價、借券費與券商最低手續費。';
+ const dir=document.getElementById('dir').value,e=+document.getElementById('entry').value,s=+document.getElementById('stop').value,t=+document.getElementById('target').value,sh=(+document.getElementById('lots').value)*1000,feeRate=(+document.getElementById('fee').value)/100;
+ const r=document.getElementById('result');
+ if(!e||!s||!t||!sh){r.textContent='請填完整數字。';return}
+ const risk=Math.abs(e-s)*sh,reward=Math.abs(t-e)*sh;
+ const feeWin=(e+t)*sh*feeRate,taxWin=(dir==='long'?t:e)*sh*0.0015;
+ const feeLose=(e+s)*sh*feeRate,taxLose=(dir==='long'?s:e)*sh*0.0015;
+ const netWin=reward-feeWin-taxWin,netLose=-(risk+feeLose+taxLose);
+ const rr=netWin/Math.abs(netLose),be=100/(1+rr);
+ const bePrice=dir==='long'?e*(1+feeRate*2+0.0015):e*(1-feeRate*2-0.0015);
+ r.textContent=`預估獲利（到停利，約）：${money(netWin)} 元\n預估虧損（到停損，約）：${money(netLose)} 元\n淨風報比：1 : ${rr.toFixed(2)}\n損益兩平勝率（約）：${be.toFixed(1)}%\n損益兩平價（約）：${bePrice.toFixed(2)} 元\n提醒：未計滑價、借券費與最低手續費；風報比低於1不建議硬做。`;
 }
 </script></body></html>
