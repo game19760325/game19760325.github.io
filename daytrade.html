@@ -21,6 +21,9 @@ button.calc{font-size:22px;padding:16px;border:0;border-radius:12px;background:#
 .pricebox .p{font-size:38px;font-weight:800;line-height:1.2}
 .chartbox{flex:1;min-width:260px;background:rgba(0,0,0,.3);border:1px solid #33475e;border-radius:14px;padding:10px}
 .chartbox canvas{width:100%;height:170px;display:block}
+.custom{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.custom input{flex:1;min-width:200px;font-size:24px;padding:16px;margin:0}
+.custom button{font-size:22px;padding:16px 26px;border:0;border-radius:12px;background:#ffd54d;color:#222;font-weight:800;cursor:pointer}
 button.retry{font-size:18px;padding:10px 18px;border:0;border-radius:10px;background:#ffd54d;color:#222;font-weight:700;margin-top:8px}
 </style></head><body><div class="wrap">
 <p><a href="index.html">← 回首頁</a></p>
@@ -31,6 +34,13 @@ button.retry{font-size:18px;padding:10px 18px;border:0;border-radius:10px;backgr
 <h2>① 建議股票（點一檔）</h2>
 <div class="grid" id="stocks"></div>
 <p class="small">挑選原則：成交量大、振幅夠、流動性好。大盤 12/23 重挫 3.61%，多數候選偏觀望／偏空，逆勢做多要等確認。</p>
+
+<h2>自選股票</h2>
+<div class="custom">
+<input type="text" id="customInput" placeholder="填代號或名稱，如 2317 或 鴻海" autocomplete="off" enterkeyhint="search">
+<button id="customBtn" onclick="customSearch()">查詢分析</button>
+</div>
+<p class="small">上市、上櫃代號都可以；填名稱查不到時請改填代號。查詢後自動生成何時買賣計畫並帶入下方試算。</p>
 
 <h2>② 何時買、何時賣</h2>
 <div class="card" id="plan">先點上面一檔股票。</div>
@@ -101,7 +111,7 @@ async function fetchQuote(code){
  const lp=document.getElementById('livePrice'),lm=document.getElementById('liveMeta'),ct=document.getElementById('chartTitle'),cm=document.getElementById('chartMsg');
  if(!lp)return;
  try{
-  const r=await fetch('https://stock-quote.qiuqiu-assistant.workers.dev/?code='+code);
+  const r=await fetch('https://stock-quote.qiuqiu-assistant.workers.dev/?q='+encodeURIComponent(code));
   const d=await r.json();
   if(!r.ok||d.error)throw new Error(d.error||('回應 '+r.status));
   if(currentCode!==code)return;
@@ -142,6 +152,59 @@ function drawChart(d){
  ctx.fillText(pts[0][0],padL,H-6);
  const lastT=pts[pts.length-1][0];ctx.fillText(lastT,W-padR-ctx.measureText(lastT).width,H-6);
 }
+
+function fmt(n){return Math.round(n*100)/100}
+async function customSearch(){
+ const input=document.getElementById('customInput');
+ const q=input.value.trim();
+ const plan=document.getElementById('plan');
+ if(!q){plan.innerHTML='請先填股票代號或名稱，例如 2317 或 鴻海。';input.focus();return}
+ document.querySelectorAll('.stock').forEach(e=>e.classList.remove('sel'));
+ plan.innerHTML='查詢「'+q+'」中…';
+ let d;
+ try{
+  const r=await fetch('https://stock-quote.qiuqiu-assistant.workers.dev/?q='+encodeURIComponent(q));
+  d=await r.json();
+  if(!r.ok||d.error)throw new Error(d.error||('回應 '+r.status));
+ }catch(e){
+  plan.innerHTML='<p class="up"><b>查不到這檔股票。</b></p><p>'+e.message+'</p><p>請確認代號是否正確（上市或上櫃都可以），或改填代號再按「查詢分析」。</p>';
+  return;
+ }
+ const amp=fmt(d.high-d.low);
+ if(!(amp>0)||!d.prevClose){
+  plan.innerHTML='<p class="up"><b>'+(d.name||d.code)+' '+d.code+' 今日振幅太小或資料不足，無法生成當沖計畫。</b></p><p>最新價 '+d.price+'、高 '+d.high+'、低 '+d.low+'。換一檔量大、振幅夠的股票再試。</p>';
+  return;
+ }
+ const long=d.price>=d.prevClose;
+ const trigger=long?d.high:d.low;
+ const chase=fmt(long?trigger*1.01:trigger*0.99);
+ const stop=fmt(long?trigger-amp/2:trigger+amp/2);
+ const target1=fmt(long?trigger+amp:trigger-amp);
+ const target2=fmt(long?trigger+amp*1.5:trigger-amp*1.5);
+ const dirText=long?'做多（自選）':'做空（自選）';
+ const buySell=long?'何時買：突破觸發價（今日最高）才買；何時賣：到停利價賣出、跌到停損價立刻賣出':'何時賣（先賣）：跌破觸發價（今日最低）才賣；何時買回：到停利價買回、漲到停損價立刻買回';
+ plan.innerHTML=`<h3 style="font-size:25px;margin:4px 0">${d.name||d.code} ${d.code}｜${dirText}</h3>
+ <div class="live">
+  <div class="pricebox"><div class="small">當時股價</div><div class="p" id="livePrice">載入中…</div><div id="liveMeta" class="small"></div></div>
+  <div class="chartbox"><div class="small" id="chartTitle">當日走勢圖載入中…</div><canvas id="chart" width="640" height="340"></canvas><div id="chartMsg"></div></div>
+ </div><p>${buySell}</p>
+ <p class="small">方向依最新價與昨收判斷：最新價 ${d.price} ${long?'≥':'<'} 昨收 ${d.prevClose}，判為${long?'做多':'做空'}；今日振幅 ${amp} 元（高 ${d.high}、低 ${d.low}，${d.market}，${d.date}）。</p>
+ <div class="kv">
+ <div><span>進場觸發價</span><b>${trigger}</b></div>
+ <div><span>${long?'追價上限（超過不追）':'追空下限（低於不追）'}</span><b>${chase}</b></div>
+ <div><span>停損價</span><b>${stop}</b></div>
+ <div><span>停利一／停利二</span><b>${target1}／${target2}</b></div>
+ </div><p>⏰ 時間窗：09:00–09:15 看開盤區間，${long?'突破觸發價且站穩':'跌破觸發價且站不回'}才考慮進場</p>
+ <p>🚫 放棄條件：價格已跑過${long?'追價上限':'追空下限'}、開盤跳空過大或量能不足，就放棄不要硬做</p>`;
+ document.getElementById('dir').value=long?'long':'short';
+ document.getElementById('entry').value=trigger;
+ document.getElementById('stop').value=stop;
+ document.getElementById('target').value=target1;
+ calc();
+ loadQuote(d.code);
+ plan.scrollIntoView({behavior:'smooth'});
+}
+document.getElementById('customInput').addEventListener('keydown',e=>{if(e.key==='Enter')customSearch()});
 function money(n){return Math.round(n).toLocaleString('zh-TW')}
 function calc(){
  const dir=document.getElementById('dir').value,e=+document.getElementById('entry').value,s=+document.getElementById('stop').value,t=+document.getElementById('target').value,sh=(+document.getElementById('lots').value)*1000,feeRate=(+document.getElementById('fee').value)/100;
