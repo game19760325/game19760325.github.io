@@ -44,6 +44,20 @@ button.calc{font-size:22px;padding:16px;border:0;border-radius:12px;background:#
 .chip{font-size:19px;font-weight:800;padding:10px 14px;border-radius:12px;background:#1b2836;color:#f4f7fa;cursor:pointer}
 .chip.long{border:3px solid #ff6b6b}.chip.short{border:3px solid #4ade80}.chip.pull{border:3px dashed #ffd54d}
 .chip small{display:block;font-size:15px;font-weight:400;opacity:.85}
+
+.orbbox{border:3px solid #ffd54d;border-radius:18px;padding:18px;margin:20px 0;background:#1a1c12}
+.orbbox h2{margin:0 0 6px}
+.orbgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+@media(max-width:720px){.orbgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:430px){.orbgrid{grid-template-columns:1fr}}
+.orbcard{background:#f7f1e3;color:#222;border:2px solid #cbbf9f;border-radius:16px;padding:14px;text-align:left;width:100%;font-size:17px;cursor:pointer;line-height:1.55}
+.orbcard.allpass{border:4px solid #16a34a;background:#eaffef;box-shadow:0 0 0 3px rgba(74,222,128,.45)}
+.orbcard b{font-size:21px}.orbcard .score{font-size:34px;font-weight:900;color:#17365d}
+.orbcard .pass{color:#15803d;font-weight:900}.orbcard .fail{color:#b45309;font-weight:900}
+.orbcard .far{color:#dc2626;font-weight:900}
+.orbcard details{margin-top:8px;font-size:15px}.orbcard summary{font-weight:800;cursor:pointer}
+.tag.strong{background:#7f1d1d;color:#fecaca}.tag.mild{background:#17365d;color:#bfdbfe}.tag.weak{background:#44403c;color:#e7e5e4}
+#orbBanner{display:none;background:#14532d;border:2px solid #4ade80;border-radius:14px;padding:14px;font-size:21px;font-weight:900;margin:12px 0}
 button.retry{font-size:18px;padding:10px 18px;border:0;border-radius:10px;background:#ffd54d;color:#222;font-weight:700;margin-top:8px}
 </style></head><body><div class="wrap">
 <p><a href="index.html">← 回首頁</a></p>
@@ -78,9 +92,20 @@ button.retry{font-size:18px;padding:10px 18px;border:0;border-radius:10px;backgr
 <p class="small">規則：名次為建議優先順序，觸發時先做名次高的，一天最多 4 筆，已做 0 筆起算。點任一檔，下面顯示何時買賣計畫並帶入試算。觸發先看盤中進場檢查表確認，再手動限價進場；成交後立刻設停損／停利二擇一出場；13:15 平倉。非投資建議、不保證獲利、不能自動下單。</p>
 </div>
 
+
+<div class="orbbox" id="orbBox">
+<h2>🎯 即時 ORB 檢驗（15 項）</h2>
+<p class="small">借鏡截圖的即時 ORB 突破＋15 項指標檢驗。<b>誠實標示：這是「候選池」即時檢驗，不是全市場掃描</b>（公開資料限制，無法即時掃全市場）。候選池＝今日計畫做多 6＋做空 6＋漲停回踩 4＋建議股 8 檔，再優先納入資訊安全股與台積電相關股（台積電本身、設備／封測／材料）主題池，去重後逐檔檢驗，卡片標示類別（資安／台積電相關／一般候選）；當沖候選方向與股票頁同步偏向資安＋台積電相關，同時保留流動性與振幅篩選（15 項中的振幅、流動性項）；每 30 秒自動刷新。15 項全過的卡片會綠框醒目顯示並在下方跳出頁面內通知；<b>通知僅限本頁面內，無法推播到手機</b>，要看全過訊號請把本頁開著。點任一張卡，下面顯示何時買賣計畫並帶入試算。非投資建議、不保證獲利、不能自動下單。</p>
+<div id="orbBanner"></div>
+<button class="calc" onclick="loadOrb(true)">立即刷新 ORB 檢驗</button>
+<p class="small" id="orbStatus">ORB 檢驗載入中…</p>
+<div class="orbgrid" id="orbGrid"></div>
+<p class="small">15 項算法（全部用即時分時資料計算，查不到標「未取得」不編造）：①時間窗＝資料時間在 09:15–12:30；②ORB 突破＝最新價突破 09:00–09:15 區間高點（做多）／跌破低點（做空）；③回測不跌破＝突破後回踩未跌破 ORB 邊界（容忍 0.2%）；④均價線＝最新價在 VWAP（量加權均價）上方（做多）／下方（做空）；⑤相對強弱＝漲跌幅勝過 0050（大盤代理，做多為正、做空為負）；⑥量能＝近 15 分鐘均量 ≥ 全日每分鐘均量 0.8 倍；⑦振幅＝當日振幅 2%–10%；⑧位置＝最新價在當日區間上段（做多 ≥60%）／下段（做空 ≤40%）；⑨追價距離＝突破 ORB 後不超過 1.5%，太遠不追；⑩停損距離＝停損距最新價 ≤1.5%，超過標「停損太遠」；⑪FVG 近似＝5 分鐘 K 出現同向跳空缺口（分 K 近似，非逐筆）；⑫大盤情境＝方向與今日計畫市場溫度一致（溫度 ≥60 偏多、≤40 偏空，中性不擋）；⑬價格區間＝20–300 元優先區；⑭流動性＝當日累計量 ≥3,000 張；⑮風險報酬＝當日振幅 ÷ 停損距離 ≥1.5。優先分數＝通過項數×7＋相對強弱加分＋主題加分（資安／台積電相關 +10，上限 150）。停損價取 ORB 邊界／VWAP／ATR（海龜 N 一半）中最接近且至少距最新價 0.4% 者，並標明依據。資料來源 Yahoo Finance（經股價代理），可能有延遲，下單前以券商報價為準。</p>
+</div>
+
 <h2>① 建議股票（點一檔）</h2>
 <div class="grid" id="stocks"></div>
-<p class="small">挑選原則：成交量大、振幅盡量 ≥3%、流動性好、產業分散，避免全部漲停追高。大盤 12/24 上漲 2.06% 收 38,040.02 點，候選以做多為主，弱勢股僅觀望／偏空。</p>
+<p class="small">挑選原則：優先資訊安全股與台積電相關股（設備／封測／材料），成交量大、振幅盡量 ≥3%、流動性好，避免全部漲停追高。大盤 12/24 上漲 2.06% 收 38,040.02 點，候選以做多為主，弱勢股僅觀望／偏空。</p>
 
 <h2>自選股票</h2>
 <div class="custom">
@@ -327,4 +352,145 @@ function calc(){
  const bePrice=dir==='long'?e*(1+feeRate*2+0.0015):e*(1-feeRate*2-0.0015);
  r.textContent=`預估獲利（到停利，約）：${money(netWin)} 元\n預估虧損（到停損，約）：${money(netLose)} 元\n淨風報比：1 : ${rr.toFixed(2)}\n損益兩平勝率（約）：${be.toFixed(1)}%\n損益兩平價（約）：${bePrice.toFixed(2)} 元\n提醒：未計滑價、借券費與最低手續費；風報比低於1不建議硬做。`+(riskVals().goal>0?(netWin>=riskVals().goal?'\n✅ 到停利淨利約 '+money(netWin)+' 元，達到淨利停利目標 '+money(riskVals().goal)+' 元。':'\n到停利淨利約 '+money(netWin)+' 元，未達淨利停利目標 '+money(riskVals().goal)+' 元，可考慮加單位（最多4）或放棄。'):'')+(stopped()?'\n⛔ Kill Switch 關閉：已停止，不下單。':'')+(dataStale()?'\n⛔ 資料過期，不下單。':'');
 }
+
+// ===== 即時 ORB 15 項檢驗（候選池） =====
+function orbCandidates(){
+ const map=new Map();
+ document.querySelectorAll('#todayPlan .chip, .planbox .chip, .chip').forEach(b=>{
+  const m=b.textContent.match(/(\d{4,6})/);if(!m)return;
+  const code=m[1];if(map.has(code))return;
+  const name=(b.querySelector('small')||{}).textContent||code;
+  const dir=b.classList.contains('short')?'short':'long';
+  map.set(code,{code:code,name:name,dir:dir,src:'今日計畫'});
+ });
+ S.forEach(x=>{if(!map.has(x.code))map.set(x.code,{code:x.code,name:x.name,dir:x.planDir,src:'建議股'})});
+ // 主題池：資訊安全股（與股票頁同步）＋台積電相關（本身／設備／封測／材料），方向依最新價與昨收自動判斷
+ const THEME=[
+  ['2330','台積電','台積電相關・本身'],['3711','日月光投控','台積電相關・封測'],['2449','京元電子','台積電相關・測試'],
+  ['3131','弘塑','台積電相關・設備'],['3583','辛耘','台積電相關・設備'],['3680','家登','台積電相關・材料'],
+  ['1560','中砂','台積電相關・材料'],
+  ['6285','啟碁','資安・網通設備'],['3704','合勤控','資安・網安設備'],['6690','安碁資訊','資安・監控服務'],
+  ['3029','零壹','資安・系統整合'],['2412','中華電','資安・電信資安'],['2395','研華','資安・工控資安'],
+  ['3529','力旺','資安・晶片安全']];
+ THEME.forEach(t=>{if(!map.has(t[0]))map.set(t[0],{code:t[0],name:t[1],dir:'auto',src:'主題池',cat:t[2]})});
+ const CAT={'7765':'資安・監控服務','6214':'資安・系統整合','5388':'資安・網通設備','3596':'資安・網通設備','3706':'一般候選','2880':'一般候選'};
+ map.forEach(v=>{if(!v.cat)v.cat=CAT[v.code]||'一般候選'});
+ return [...map.values()];
+}
+function planTemp(){
+ const t=document.body.innerText.match(/市場溫度[＝=][^。]*?四捨五入\s*(\d+)/)||document.body.innerText.match(/溫度\s*(\d+)\s*[（(]偏/);
+ return t?+t[1]:null;
+}
+async function orbFetch(code){
+ const r=await fetch('https://stock-quote.qiuqiu-assistant.workers.dev/?q='+encodeURIComponent(code));
+ const d=await r.json();if(!r.ok||d.error)throw new Error(d.error||('回應 '+r.status));return d;
+}
+function orbCheck(c,d,mktPct,temp){
+ const long=c.dir==='auto'?(d.price>=(d.prevClose||d.price)):c.dir==='long',pts=d.points||[],vols=d.volumes||[];
+ const price=d.price,prev=d.prevClose;
+ const orbPts=pts.filter(p=>p[0]>='09:00'&&p[0]<='09:15');
+ const orbHigh=orbPts.length?Math.max(...orbPts.map(p=>p[1])):null;
+ const orbLow=orbPts.length?Math.min(...orbPts.map(p=>p[1])):null;
+ const edge=long?orbHigh:orbLow;
+ const breakout=edge!=null&&(long?price>edge:price<edge);
+ let retest=false,retestText='尚未突破 ORB';
+ if(breakout){
+  const idx=pts.findIndex(p=>p[0]>'09:15'&&(long?p[1]>edge:p[1]<edge));
+  const after=idx>=0?pts.slice(idx).map(p=>p[1]):[price];
+  retest=long?Math.min(...after)>=edge*0.998:Math.max(...after)<=edge*1.002;
+  retestText=retest?'回踩確認完成':'回踩跌破邊界';
+ }
+ let pv=0,vv=0;pts.forEach((p,i)=>{const v=vols[i]||0;pv+=p[1]*v;vv+=v});
+ const vwap=vv>0?pv/vv:null;
+ const rs=mktPct!=null&&d.changePct!=null?+(d.changePct-mktPct).toFixed(2):null;
+ const cumLots=Math.round(vv/1000);
+ const recent=vols.slice(-15),recentAvg=recent.length?recent.reduce((a,b)=>a+b,0)/recent.length:0;
+ const dayAvg=vols.length?vols.reduce((a,b)=>a+b,0)/vols.length:0;
+ const ampPct=prev?+(((d.high-d.low)/prev)*100).toFixed(2):null;
+ const pos=d.high>d.low?Math.round((price-d.low)/(d.high-d.low)*100):null;
+ const chasePct=edge?+((Math.abs(price-edge)/edge)*100).toFixed(2):null;
+ // FVG 近似：5 分鐘聚合
+ let fvg=false;const bars=[];
+ for(let i=0;i+4<pts.length;i+=5){const seg=pts.slice(i,i+5).map(p=>p[1]);bars.push({h:Math.max(...seg),l:Math.min(...seg)})}
+ for(let i=2;i<bars.length;i++){if(long?bars[i].l>bars[i-2].h:bars[i].h<bars[i-2].l)fvg=true}
+ // 停損：ORB 邊界／VWAP／ATR 取最接近且至少 0.4% 遠
+ const N=d.turtleN||null;
+ const cands=[];
+ if(edge)cands.push({v:long?edge*0.997:edge*1.003,why:'ORB邊界'});
+ if(vwap)cands.push({v:long?vwap*0.997:vwap*1.003,why:'VWAP'});
+ if(N)cands.push({v:long?price-0.5*N:price+0.5*N,why:'ATR'});
+ const valid=cands.filter(x=>long?(x.v<price&&(price-x.v)/price>=0.004):(x.v>price&&(x.v-price)/price>=0.004))
+   .sort((a,b)=>Math.abs(price-a.v)-Math.abs(price-b.v));
+ const stop=valid.length?valid[0]:(N?{v:long?price-0.5*N:price+0.5*N,why:'ATR'}:null);
+ const stopPct=stop?+((Math.abs(price-stop.v)/price)*100).toFixed(2):null;
+ const rr=stop&&ampPct!=null&&stopPct>0?+(ampPct/stopPct).toFixed(2):null;
+ const timeOk=d.time>='09:15'&&d.time<='12:30';
+ const tempOk=temp==null?null:(temp>=60?long:(temp<=40?!long:true));
+ const items=[
+  ['時間窗 09:15–12:30',timeOk,'資料時間 '+(d.time||'未取得')],
+  ['ORB 突破',breakout,edge?('ORB '+(long?'高':'低')+' '+fmt(edge)):'未取得'],
+  ['回測不跌破',retest,retestText],
+  ['均價線 VWAP',vwap!=null&&(long?price>=vwap:price<=vwap),vwap?('VWAP '+fmt(vwap)):'未取得'],
+  ['相對強弱 vs 0050',rs!=null&&(long?rs>0:rs<0),rs!=null?('相對 '+(rs>=0?'+':'')+rs+'%'):'未取得'],
+  ['量能',dayAvg>0&&recentAvg>=dayAvg*0.8,dayAvg>0?('近15分均量為全日 '+(recentAvg/dayAvg).toFixed(2)+' 倍'):'未取得'],
+  ['振幅 2%–10%',ampPct!=null&&ampPct>=2&&ampPct<=10,ampPct!=null?('振幅 '+ampPct+'%'):'未取得'],
+  ['位置',pos!=null&&(long?pos>=60:pos<=40),pos!=null?('位置 '+pos+'%'):'未取得'],
+  ['追價距離 ≤1.5%',breakout&&chasePct!=null&&chasePct<=1.5,chasePct!=null?('距 ORB '+chasePct+'%'):'未取得'],
+  ['停損距離 ≤1.5%',stopPct!=null&&stopPct<=1.5,stopPct!=null?('停損距 '+stopPct+'%'):'未取得'],
+  ['FVG 缺口（近似）',fvg,fvg?'有同向缺口':'尚無 FVG'],
+  ['大盤情境（計畫溫度）',tempOk===true,temp!=null?('溫度 '+temp):'未取得'],
+  ['價格區間 20–300',price>=20&&price<=300,'價格 '+price],
+  ['流動性 ≥3,000張',cumLots>=3000,'累計量 '+cumLots.toLocaleString('zh-TW')+' 張'],
+  ['風險報酬 ≥1.5',rr!=null&&rr>=1.5,rr!=null?('約 1 : '+rr):'未取得']
+ ];
+ const pass=items.filter(x=>x[1]).length;
+ const themeBonus=(c.cat&&c.cat!=='一般候選')?10:0;
+ const score=Math.min(150,pass*7+Math.max(0,Math.min(45,Math.round(Math.abs(rs||0)*6)))+themeBonus);
+ const strength=Math.abs(d.changePct||0)>=3?'強勢':(Math.abs(d.changePct||0)>=1?'溫和':'弱勢');
+ return {c:c,d:d,long:long,items:items,pass:pass,score:score,strength:strength,retestText:retestText,
+  stop:stop?fmt(stop.v):null,stopWhy:stop?stop.why:null,stopPct:stopPct,pos:pos,rs:rs,cumLots:cumLots};
+}
+let orbTimer=null,orbLoading=false;
+async function loadOrb(manual){
+ if(orbLoading)return;orbLoading=true;
+ const grid=document.getElementById('orbGrid'),status=document.getElementById('orbStatus'),banner=document.getElementById('orbBanner');
+ const cands=orbCandidates(),temp=planTemp();
+ status.textContent='ORB 檢驗更新中…候選池 '+cands.length+' 檔（今日計畫＋建議股＋資安／台積電主題池去重）';
+ let mktPct=null;
+ try{const m=await orbFetch('0050');mktPct=m.changePct}catch(e){}
+ const results=[];
+ for(let i=0;i<cands.length;i+=5){
+  const batch=cands.slice(i,i+5);
+  const settled=await Promise.allSettled(batch.map(c=>orbFetch(c.code).then(d=>orbCheck(c,d,mktPct,temp))));
+  settled.forEach((r,j)=>{results.push(r.status==='fulfilled'?r.value:{c:batch[j],error:r.reason&&r.reason.message||'讀取失敗'})});
+ }
+ results.sort((a,b)=>(b.pass||0)-(a.pass||0)||(b.score||0)-(a.score||0));
+ const allPass=results.filter(r=>r.pass===15);
+ banner.style.display=allPass.length?'block':'none';
+ if(allPass.length)banner.textContent='✅ 全過通知（頁面內）：'+allPass.map(r=>r.c.name+' '+r.c.code).join('、')+' 15/15 全過，可進場確認。無法推播，請以券商報價為準。';
+ grid.innerHTML=results.map(r=>{
+  if(r.error)return '<button class="orbcard" onclick="planPick(\''+r.c.code+'\')"><b>'+r.c.name+' '+r.c.code+'</b><br><span class="far">資料未取得</span><br>'+r.error+'</button>';
+  const d=r.d,long=r.long,cls=d.change>=0?'up':'down',sign=d.change>=0?'+':'';
+  const far=r.stopPct!=null&&r.stopPct>1.5;
+  return '<button class="orbcard'+(r.pass===15?' allpass':'')+'" onclick="planPick(\''+r.c.code+'\')">'
+   +'<b>'+r.c.name+' '+r.c.code+'</b> <span class="small">'+r.c.src+'</span><br><span class="tag mild">'+(r.c.cat||'一般候選')+'</span><br>'
+   +'<span class="tag '+(long?'long':'short')+'">'+(long?'做多':'做空')+'</span><span class="tag '+(r.strength==='強勢'?'strong':r.strength==='溫和'?'mild':'weak')+'">'+r.strength+'</span><br>'
+   +'優先 <span class="score">'+r.score+'</span><br>'
+   +'<span class="'+cls+'"><b>'+d.price+' '+sign+d.changePct+'%</b></span><br>'
+   +r.retestText+'・'+r.pass+'/15 項通過<br>'
+   +(r.pass===15?'<span class="pass">✅ 全過・可進場確認</span>':'<span class="fail">🛑 還沒到可進場（差 '+(15-r.pass)+' 項）</span>')+'<br>'
+   +'位置 '+(r.pos!=null?r.pos+'%':'未取得')+'・籌 '+(r.rs!=null?((r.rs>=0?'+':'')+r.rs+'%'):'未取得')+'<br>'
+   +(d.price<100?'100 以下':d.price<=300?'100–300 優先區':'超過 300・降排序')+'<br>'
+   +(far?'<span class="far">🛑 停損太遠</span><br>':'')
+   +'停損 '+(r.stop!=null?r.stop+'（'+r.stopWhy+'）':'未取得')
+   +'<details><summary>15 項明細</summary>'+r.items.map(x=>(x[1]?'✅ ':'❌ ')+x[0]+'：'+x[2]).join('<br>')+'</details>'
+   +'</button>';
+ }).join('');
+ const now=new Date();
+ status.textContent='已更新 '+now.toLocaleTimeString('zh-TW',{hour12:false})+'・候選池 '+cands.length+' 檔・全過 '+allPass.length+' 檔・每 30 秒自動刷新・資料時間以各卡最新價為準（盤後為最近交易日收盤，時間窗項會未通過，屬正常）。';
+ orbLoading=false;
+}
+loadOrb();
+clearInterval(orbTimer);orbTimer=setInterval(()=>loadOrb(),30000);
+
 </script></body></html>
