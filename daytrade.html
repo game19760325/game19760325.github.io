@@ -48,8 +48,8 @@ button.retry{font-size:18px;padding:10px 18px;border:0;border-radius:10px;backgr
 </style></head><body><div class="wrap">
 <p><a href="index.html">← 回首頁</a></p>
 <h1>⚡ 當沖機器</h1>
-<p>資料日期：2026-12-23 盤後（次一交易日 2026-12-24 參考，12-25 休市）。點一檔股票，下面自動顯示何時買、何時賣，並帶入損益試算。</p>
-<div class="warn"><strong>警示：非投資建議、當沖高風險、不保證獲利。</strong>以下價格由 12/23 盤後資料推導，次日開盤需重新確認；開盤跳空、量能不足或價格已跑過追價區間就放棄，不要硬做。<br><strong>這是分析監測工具，沒有串券商 API、不能自動下單</strong>，下單要你自己在券商 App 操作。</div>
+<p>資料日期：2026-12-24 盤後（次一交易日 2026-12-28 參考，12-25 休市）。點一檔股票，下面自動顯示何時買、何時賣，並帶入損益試算。</p>
+<div class="warn"><strong>警示：非投資建議、當沖高風險、不保證獲利。</strong>以下價格由 12/24 盤後資料推導，次日開盤需重新確認；開盤跳空、量能不足或價格已跑過追價區間就放棄，不要硬做。<br><strong>這是分析監測工具，沒有串券商 API、不能自動下單</strong>，下單要你自己在券商 App 操作。</div>
 
 
 <div class="dash" id="dash">
@@ -62,33 +62,25 @@ button.retry{font-size:18px;padding:10px 18px;border:0;border-radius:10px;backgr
 
 
 <div class="planbox" id="todayPlan">
-<h2>📋 今日計畫（12/23 示範，明早 08:50 更新）</h2>
-<p class="small">以下為 2026-12-23 計畫示範（依使用者截圖），<b>不是 12/24 預測</b>。每個交易日早上 08:50 自動更新當日計畫：美股隔夜、市場溫度、台指期、今日選股。台股休市不更新。</p>
-<p style="font-size:30px;margin:6px 0"><b>12/23 偏空</b>　<span class="small">市場溫度 25 偏空・主攻做空・已做 0・13:15 平倉</span></p>
-<div class="temp">
-<div><span>道瓊</span><b>未取得</b></div>
-<div><span>那指</span><b class="down">-1.08%</b></div>
-<div><span>費半</span><b class="down">-4.57%</b></div>
-<div><span>台積電 ADR</span><b class="down">-3.06%</b></div>
-<div><span>美股綜合</span><b class="down">-3.27%</b></div>
-<div><span>市場溫度</span><b>25 偏空</b></div>
-<div><span>台指期開盤</span><b class="down">-0.05%</b></div>
-<div><span>台指期收盤</span><b class="up">+4.28%</b></div>
-<div><span>試搓上漲占比</span><b>42%</b></div>
+<h2>📋 今日計畫</h2>
+<p class="small">次一交易日（2026-12-28）盤前計畫將於當日早上更新；目前先看下方 12/24 盤後挑出的 8 檔建議股，開盤前重新確認。非投資建議、不保證獲利、不能自動下單。</p>
 </div>
-<p class="small">溫度定主攻・期貨確認。美股綜合＝那指、費半、台積電 ADR 漲跌幅平均（示範值）；市場溫度 0–100，越低越偏空。查不到的資料標「未取得」，不編造。</p>
+<p class="small">算法：美股綜合＝（那指 +1.14%＋費半 +1.75%＋台積電 ADR +0.80%）÷3＝+1.23%。市場溫度＝50＋美股綜合%×8＋台指期漲跌%×5＝50＋1.23×8＋2.14×5＝70.5，四捨五入 71，夾在 0–100；&lt;40 偏空、40–60 中性、&gt;60 偏多。溫度定主攻、期貨確認：今日主攻做多，做空名單僅供反彈遇壓的弱勢股觀察，不逆勢硬空強勢股。前日（12/23）台股重挫 3.61% 收 37,271.13 點，今日屬跌深反彈格局，開高過多不追。</p>
 <p><b>今日選股・紅多（做多）</b></p>
-<div class="chips"><button class="chip long" onclick="planPick('3706')">#1 3706<small>神達</small></button><button class="chip long" onclick="planPick('2451')">#2 2451<small>創見</small></button><button class="chip long" onclick="planPick('2645')">#3 2645<small>長榮航太</small></button><button class="chip long" onclick="planPick('1319')">#4 1319<small>東陽</small></button><button class="chip long" onclick="planPick('3005')">#5 3005<small>神基</small></button><button class="chip long" onclick="planPick('3023')">#6 3023<small>信邦</small></button></div>
+<div class="chips"><button class="chip long" onclick="planPick('7765')">#1 7765<small>中華資安</small></button><button class="chip long" onclick="planPick('3596')">#2 3596<small>智易</small></button><button class="chip long" onclick="planPick('6214')">#3 6214<small>精誠</small></button><button class="chip long" onclick="planPick('5388')">#4 5388<small>中磊</small></button><button class="chip long" onclick="planPick('2880')">#5 2880<small>華南金</small></button><button class="chip long" onclick="planPick('3706')">#6 3706<small>神達</small></button></div>
+<p class="small">做多理由（12/23）：中華資安、智易、精誠逆勢漲停（資安／網通題材，智易連兩日漲停）；中磊成交量居上市前段、網通強勢；華南金逆勢漲 1.87% 且量大；神達收最高、逆勢小漲。</p>
 <p><b>今日選股・綠空（做空）</b></p>
-<div class="chips"><button class="chip short" onclick="planPick('3037')">#1 3037<small>欣興</small></button><button class="chip short" onclick="planPick('8021')">#2 8021<small>尖點</small></button><button class="chip short" onclick="planPick('2610')">#3 2610<small>華航</small></button><button class="chip short" onclick="planPick('2327')">#4 2327<small>國巨</small></button><button class="chip short" onclick="planPick('3044')">#5 3044<small>健鼎</small></button><button class="chip short" onclick="planPick('2466')">#6 2466<small>冠西電</small></button></div>
+<div class="chips"><button class="chip short" onclick="planPick('3037')">#1 3037<small>欣興</small></button><button class="chip short" onclick="planPick('3105')">#2 3105<small>穩懋</small></button><button class="chip short" onclick="planPick('3661')">#3 3661<small>世芯-KY</small></button><button class="chip short" onclick="planPick('3443')">#4 3443<small>創意</small></button><button class="chip short" onclick="planPick('2383')">#5 2383<small>台光電</small></button><button class="chip short" onclick="planPick('2454')">#6 2454<small>聯發科</small></button></div>
+<p class="small">做空理由（12/23）：欣興跌 9.22%、穩懋與世芯-KY 跌停、創意跌幅居前、台光電跌 8.85%、聯發科跌 5.90% 且成交值大，屬 AI／PCB 弱勢族群；今日偏多格局下僅在反彈遇壓、跌破盤中低點時才考慮，不追空開低股。</p>
 <p><b>虛線・漲停回踩觀察</b></p>
-<div class="chips"><button class="chip pull" onclick="planPick('5388')">漲1 5388<small>中磊</small></button><button class="chip pull" onclick="planPick('3596')">漲2 3596<small>智易</small></button><button class="chip pull" onclick="planPick('6183')">漲3 6183<small>關貿</small></button><button class="chip pull" onclick="planPick('6526')">漲4 6526<small>達發</small></button></div>
-<p class="small">名次為建議優先順序：觸發時先做名次高的，一天最多 4 筆。點任一檔，下面顯示何時買賣計畫並帶入試算。進場：觸發提醒跳出後先看盤中進場檢查表確認，再手動限價進場；成交後立刻設停損／停利二擇一出場；13:15 平倉。非投資建議、不保證獲利。</p>
+<div class="chips"><button class="chip pull" onclick="planPick('5203')">漲1 5203<small>訊連</small></button><button class="chip pull" onclick="planPick('6588')">漲2 6588<small>東典光電</small></button><button class="chip pull" onclick="planPick('8272')">漲3 8272<small>全景軟體</small></button><button class="chip pull" onclick="planPick('6550')">漲4 6550<small>北極星藥業-KY</small></button></div>
+<p class="small">漲停回踩：四檔皆為 12/23 漲停股，等回踩不破昨日漲停價／盤中支撐再看，不追開盤跳空。</p>
+<p class="small">規則：名次為建議優先順序，觸發時先做名次高的，一天最多 4 筆，已做 0 筆起算。點任一檔，下面顯示何時買賣計畫並帶入試算。觸發先看盤中進場檢查表確認，再手動限價進場；成交後立刻設停損／停利二擇一出場；13:15 平倉。非投資建議、不保證獲利、不能自動下單。</p>
 </div>
 
 <h2>① 建議股票（點一檔）</h2>
 <div class="grid" id="stocks"></div>
-<p class="small">挑選原則：成交量大、振幅夠、流動性好。大盤 12/23 重挫 3.61%，多數候選偏觀望／偏空，逆勢做多要等確認。</p>
+<p class="small">挑選原則：成交量大、振幅盡量 ≥3%、流動性好、產業分散，避免全部漲停追高。大盤 12/24 上漲 2.06% 收 38,040.02 點，候選以做多為主，弱勢股僅觀望／偏空。</p>
 
 <h2>自選股票</h2>
 <div class="custom">
@@ -123,18 +115,18 @@ button.retry{font-size:18px;padding:10px 18px;border:0;border-radius:10px;backgr
 <div id="result">選股票會自動帶入計畫價格，或自己改數字再按計算。證交稅以現股當沖賣出 0.15% 約略估算。</div>
 </div>
 
-<p class="small">算法：做多觸發＝突破 12/23 最高價（或站回 5 日均線），做空觸發＝跌破 12/23 最低價；追價區間＝觸發價 ±1%；停損＝進場價 ∓ 今日振幅一半；停利一＝進場價 ± 今日振幅，停利二＝±1.5 倍振幅（或近 10 日壓力）。支撐＝近 10 日最低、壓力＝近 10 日最高、關鍵點位＝5 日均線。BB 下軌＝最近 20 個交易日收盤的 20 日均線－2 倍標準差；海龜 N＝20 日 ATR（TR 取高低差與跳空較大者，Wilder 平滑）；下一加倉價＝觸發價 ±0.5N（海龜加碼法）；單位建議依每日最大虧損 ÷ 每單位停損風險估算，最多 4 單位。來源：臺灣證券交易所 2026-12-23 收盤資料、Goodinfo。非投資建議。</p>
+<p class="small">算法：做多觸發＝突破 12/24 最高價，做空觸發＝跌破 12/24 最低價；追價區間＝觸發價 ±1%；停損＝進場價 ∓ 今日振幅一半；停利一＝進場價 ± 今日振幅，停利二＝±1.5 倍振幅（或近 10 日壓力）。支撐＝近 10 日最低、壓力＝近 10 日最高、關鍵點位＝5 日均線。BB 下軌＝最近 20 個交易日收盤的 20 日均線－2 倍標準差；海龜 N＝20 日 ATR（TR 取高低差與跳空較大者，Wilder 平滑）；下一加倉價＝觸發價 ±0.5N（海龜加碼法）；單位建議依每日最大虧損 ÷ 每單位停損風險估算，最多 4 單位。來源：臺灣證券交易所 2026-12-24 收盤行情。非投資建議。</p>
 </div>
 <script>
 const S=[
-{name:"台積電",code:"2330",close:2065,chg:-3.73,vol:"23,877",amp:3.5,dir:"wait",dirText:"觀望偏空",reason:"權值龍頭大跌3.73%、跌破2100，量大但趨勢弱，等止跌或跌破低點再說",planDir:"short",trigger:2060,chase:2040,stop:2098,target1:1985,target2:1948,time:"09:00–09:15 看開盤區間，跌破2060且站不回才考慮做空",giveup:"站回2125（今日開盤）或帶量拉回2135以上，放棄做空"},
-{name:"台塑",code:"1301",close:58.2,chg:-0.68,vol:"15,177",amp:2.9,dir:"wait",dirText:"觀望",reason:"相對抗跌、近5日仍漲，量夠但振幅小，等突破59.8再看",planDir:"long",trigger:59.8,chase:60.4,stop:58.95,target1:61.5,target2:62.35,time:"09:15後突破59.8且量放大才考慮做多",giveup:"跌破58.1（今日低點）或突破後快速跌回59以下，放棄"},
-{name:"華邦電",code:"2344",close:100,chg:-3.85,vol:"52,232",amp:6.2,dir:"short",dirText:"做空偏空",reason:"收最低100、法人合計賣超4,183張，振幅6.2%夠大但風險高",planDir:"short",trigger:100,chase:99,stop:103.3,target1:93.5,target2:90.3,time:"09:00–09:15 跌破100且反彈不過100才考慮做空",giveup:"站回104.3（5日均線）或開高帶量，放棄做空"},
-{name:"華南金",code:"2880",close:35.45,chg:1.87,vol:"175,139",amp:3.6,dir:"long",dirText:"做多",reason:"大盤大跌日逆勢漲1.87%、量175,139張居前，相對強勢",planDir:"long",trigger:35.85,chase:36.2,stop:35.23,target1:37.1,target2:37.73,time:"09:15後突破35.85且量持續才考慮做多",giveup:"跌破34.6（今日低點）或金融股同步轉弱，放棄"},
-{name:"力積電",code:"6770",close:47.25,chg:-1.15,vol:"75,684",amp:5.5,dir:"wait",dirText:"觀望",reason:"量75,684張、法人買超1,935張，但收在最低，站回5日均線才轉強",planDir:"long",trigger:48.12,chase:48.6,stop:46.8,target1:50.77,target2:52.1,time:"站回48.12（5日均線）且量放大才考慮做多",giveup:"跌破47.25續創低或站回後快速跌回，放棄"},
-{name:"台塑化",code:"6505",close:75,chg:1.76,vol:"45,426",amp:7.3,dir:"long",dirText:"做多",reason:"逆勢漲1.76%、振幅7.3%大、量45,426張，波動夠當沖",planDir:"long",trigger:78.9,chase:79.7,stop:76.2,target1:84.2,target2:84.3,time:"09:15後突破78.9才考慮做多，沒突破不追",giveup:"跌破73.5（今日低點）或突破78.9後跌回75以下，放棄"},
-{name:"兆赫",code:"2485",close:38,chg:4.4,vol:"44,819",amp:7.1,dir:"long",dirText:"做多（防追高）",reason:"漲4.4%、振幅7.1%、量44,819張強勢，但離壓力38.8很近",planDir:"long",trigger:38.8,chase:39.2,stop:37.5,target1:41.4,target2:42.7,time:"突破38.8且量放大才考慮，開太高不追",giveup:"跌破36.2（今日低點）或開盤已漲過39.2，放棄"},
-{name:"神達",code:"3706",close:73,chg:0.97,vol:"23,584",amp:3.2,dir:"long",dirText:"做多",reason:"收最高73、逆勢小漲、量23,584張，突破73續強",planDir:"long",trigger:73.5,chase:73.7,stop:71.85,target1:75.8,target2:76.95,time:"09:15後站穩73.5以上才考慮做多",giveup:"跌破70.7（今日低點）或站上73.5後快速跌回，放棄"}
+{"name": "華南金", "code": "2880", "close": 36.65, "chg": 3.39, "vol": "158,509", "amp": 4.5, "dir": "long", "dirText": "做多", "reason": "金融股量居前、收最高，12/24 漲3.39%相對強勢", "planDir": "long", "trigger": 36.65, "chase": 37.02, "stop": 35.85, "target1": 38.25, "target2": 39.05, "time": "09:15後突破36.65且量持續才考慮做多", "giveup": "跌破35.05（12/24低點）或金融股同步轉弱，放棄"},
+{"name": "中磊", "code": "5388", "close": 109.5, "chg": 7.35, "vol": "77,545", "amp": 10.1, "dir": "long", "dirText": "做多（防追高）", "reason": "網通強勢收最高、漲7.35%、振幅10.1%，突破才做不追開高", "planDir": "long", "trigger": 109.5, "chase": 110.59, "stop": 104.35, "target1": 119.8, "target2": 124.95, "time": "09:15後突破109.5且量放大才考慮，開太高不追", "giveup": "跌破99.2（12/24低點）或開盤已漲過追價上限，放棄"},
+{"name": "華邦電", "code": "2344", "close": 98.1, "chg": -1.9, "vol": "50,963", "amp": 5.1, "dir": "short", "dirText": "做空", "reason": "記憶體逆勢跌1.9%、收近最低，大盤漲日相對弱", "planDir": "short", "trigger": 97.9, "chase": 96.92, "stop": 100.45, "target1": 92.8, "target2": 90.25, "time": "09:00–09:15 跌破97.9且反彈站不回才考慮做空", "giveup": "站回103（12/24高點）或帶量拉回100以上，放棄做空"},
+{"name": "友達", "code": "2409", "close": 21.2, "chg": -1.4, "vol": "78,513", "amp": 6.0, "dir": "wait", "dirText": "觀望偏空", "reason": "面板量大但逆勢跌1.4%，等跌破低點確認或止跌再說", "planDir": "short", "trigger": 20.8, "chase": 20.59, "stop": 21.45, "target1": 19.5, "target2": 18.85, "time": "跌破20.8且站不回才考慮做空，沒跌破不做", "giveup": "站回22.1（12/24高點）或面板股同步轉強，放棄做空"},
+{"name": "盟立", "code": "2464", "close": 188.5, "chg": 7.1, "vol": "43,172", "amp": 11.1, "dir": "long", "dirText": "做多（防追高）", "reason": "自動化強勢漲7.1%、振幅11.1%量大，波動夠但防追高", "planDir": "long", "trigger": 191.0, "chase": 192.91, "stop": 181.25, "target1": 210.5, "target2": 220.25, "time": "09:15後突破191且量放大才考慮，開太高不追", "giveup": "跌破171.5（12/24低點）或突破後快速跌回188以下，放棄"},
+{"name": "台塑化", "code": "6505", "close": 76.6, "chg": 2.13, "vol": "37,061", "amp": 5.5, "dir": "long", "dirText": "做多", "reason": "石化漲2.13%、量37,061張、振幅5.5%，突破77.6續強", "planDir": "long", "trigger": 77.6, "chase": 78.38, "stop": 75.55, "target1": 81.7, "target2": 83.75, "time": "09:15後突破77.6且量持續才考慮做多", "giveup": "跌破73.5（12/24低點）或突破後跌回75以下，放棄"},
+{"name": "欣興", "code": "3037", "close": 561.0, "chg": 5.45, "vol": "31,717", "amp": 7.5, "dir": "long", "dirText": "做多", "reason": "PCB漲5.45%、成交值大、振幅7.5%，族群轉強", "planDir": "long", "trigger": 571.0, "chase": 576.71, "stop": 551.0, "target1": 611.0, "target2": 631.0, "time": "09:15後突破571且量放大才考慮做多", "giveup": "跌破531（12/24低點）或PCB族群同步轉弱，放棄"},
+{"name": "大聯大", "code": "3702", "close": 94.7, "chg": 8.23, "vol": "44,763", "amp": 9.0, "dir": "wait", "dirText": "觀望偏多", "reason": "通路漲8.23%接近漲停、振幅9%，不追高，等突破確認", "planDir": "long", "trigger": 96.2, "chase": 97.16, "stop": 92.25, "target1": 104.1, "target2": 108.05, "time": "突破96.2且站穩才考慮，開盤跳空過追價上限不追", "giveup": "跌破88.3（12/24低點）或突破後快速跌回94以下，放棄"}
 ];
 const box=document.getElementById('stocks');
 S.forEach((s,i)=>{
