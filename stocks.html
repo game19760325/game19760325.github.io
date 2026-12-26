@@ -27,7 +27,7 @@ a{color:#ffd54d;font-size:19px}
 .chartmsg{font-size:16px;color:#444;padding:8px 2px}
 .retry{font-size:17px;padding:10px 18px;border:0;border-radius:10px;background:#203a43;color:#fff}
 footer{text-align:center;opacity:.7;font-size:15px;margin-top:36px;line-height:1.7}
-</style></head><body><div class="wrap">
+</style><link rel="preconnect" href="https://stock-quote.qiuqiu-assistant.workers.dev" crossorigin></head><body><div class="wrap">
 <h1>📈 每日投資資訊</h1>
 <p class="sub">2026 年 12 月 24 日收盤資料 · 資訊安全股專區 · 精選 10 檔<br>不限股價</p>
 <div class="warn">⚠️ 本頁全換資訊安全股（資安／網安／系統整合資安／電信資安服務／工控與晶片安全），不限股價，依 2026-12-24 成交量與流動性挑選，避免全部漲停追高。支撐＝近 10 個交易日最低價、壓力＝近 10 個交易日最高價、關鍵點位＝5 日均線、壓力距離＝（壓力－收盤）÷收盤，黃色表示達 4% 以上；振幅＝（最高－最低）÷昨收。每檔卡片含當日分時走勢圖（藍線＝股價、虛線＝昨收、底部柱＝每分鐘成交量），每 30 秒自動更新，來源 Yahoo Finance 可能有延遲，下單前以券商報價為準。買進／賣出／停損為技術面參考區間，不是投資建議，也不保證獲利。投資有風險，請自行評估。</div>
@@ -89,23 +89,39 @@ function drawChart(c,d){
     if(i>=0)ctx.fillText(hh,Math.min(X(i),W-padR-26),axisY);
   });
 }
+const CACHE_KEY='stocks-chart-cache-v2';
+let chartCache={};
+try{chartCache=JSON.parse(localStorage.getItem(CACHE_KEY)||'{}')}catch(e){}
+function saveCache(){try{localStorage.setItem(CACHE_KEY,JSON.stringify(chartCache))}catch(e){}}
+function showChart(c,d){
+  const cls=d.change>=0?'up':'down',sign=d.change>=0?'+':'';
+  c.head.innerHTML=`<span class="${cls}">${fmtP(d.price)} 元 ${sign}${d.change}（${sign}${d.changePct}%）</span><br><span style="font-weight:normal;font-size:15px;color:#555">資料時間 ${d.date} ${d.time}・高 ${fmtP(d.high)} 低 ${fmtP(d.low)}・昨收 ${fmtP(d.prevClose)}・每30秒更新</span>`;
+  c.msg.innerHTML=''; drawChart(c,d); c.loaded=true;
+}
+// 先用上次快取馬上畫圖，背景再抓最新（像 Yahoo 先顯示再更新）
+charts.forEach(c=>{const hit=chartCache[c.code]; if(hit&&hit.d)showChart(c,hit.d)});
 async function loadChart(c){
+  if(c.loading)return; c.loading=true;
   try{
-    const r=await fetch(QUOTE_API+encodeURIComponent(c.code));
+    const r=await fetch(QUOTE_API+encodeURIComponent(c.code),{cache:'no-store'});
     const d=await r.json();
     if(!r.ok||d.error)throw new Error(d.error||('回應 '+r.status));
-    const cls=d.change>=0?'up':'down',sign=d.change>=0?'+':'';
-    c.head.innerHTML=`<span class="${cls}">${fmtP(d.price)} 元 ${sign}${d.change}（${sign}${d.changePct}%）</span><br><span style="font-weight:normal;font-size:15px;color:#555">資料時間 ${d.date} ${d.time}・高 ${fmtP(d.high)} 低 ${fmtP(d.low)}・昨收 ${fmtP(d.prevClose)}・每30秒更新</span>`;
-    c.msg.innerHTML='';
-    drawChart(c,d);
+    chartCache[c.code]={t:Date.now(),d}; saveCache();
+    showChart(c,d);
   }catch(e){
-    c.head.textContent='當日走勢圖讀取失敗';
-    c.msg.innerHTML='股價暫時拿不到，請稍後重試。 <button class="retry">重新載入</button>';
-    c.msg.querySelector('.retry').onclick=()=>loadChart(c);
-  }
+    if(!c.loaded){
+      c.head.textContent='當日走勢圖讀取失敗';
+      c.msg.innerHTML='股價暫時拿不到，請稍後重試。 <button class="retry">重新載入</button>';
+      c.msg.querySelector('.retry').onclick=()=>loadChart(c);
+    }
+  }finally{c.loading=false}
 }
-function loadAll(){charts.forEach((c,i)=>setTimeout(()=>loadChart(c),i*400))}
-loadAll();
-setInterval(loadAll,30000);
+// 全部平行載入，不再一檔一檔等；只更新看得到的圖，省請求
+function loadVisible(){charts.filter(c=>c.visible||!c.loaded).forEach(loadChart)}
+const io=new IntersectionObserver(es=>{es.forEach(e=>{const c=charts.find(x=>x.cv===e.target); if(c){c.visible=e.isIntersecting; if(e.isIntersecting)loadChart(c)}})},{rootMargin:'600px'});
+charts.forEach(c=>io.observe(c.cv));
+loadVisible();
+setInterval(()=>{if(!document.hidden)loadVisible()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadVisible()});
 </script>
 </body></html>
