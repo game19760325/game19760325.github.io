@@ -76,12 +76,31 @@ button.retry{font-size:18px;padding:10px 18px;border:0;border-radius:10px;backgr
 
 
 <div class="planbox" id="todayPlan">
-<h2>📋 今日計畫</h2>
-<p class="small">次一交易日（2026-12-29）盤前計畫將於當日早上更新；目前先看下方 12/28 盤後挑出的 8 檔建議股，開盤前重新確認。非投資建議、不保證獲利、不能自動下單。</p>
+<h2>📋 今日計畫 2026-12-29（週二）・中性偏多</h2>
+<p class="small">資料日期：美股 2026-12-28 收盤、台指期 12/28 夜盤收盤（12/29 05:00 前）、台股上市資料 2026-12-28 收盤。開盤跳空大，<b>主攻做多但開高不追</b>，等回踩或突破確認；做空只做跌破且反彈站不回的弱勢股。一天最多 4 筆，已做 0 筆起算。</p>
+<div class="temp">
+<div><span>市場溫度</span><b>60（中性偏多）</b></div>
+<div><span>主攻方向</span><b>主攻做多（開高不追）</b></div>
+<div><span>美股綜合</span><b>+0.15%</b></div>
+<div><span>台指期夜盤</span><b>38,627 點 +644（+1.70%）</b></div>
+<div><span>那斯達克 12/28</span><b>-0.38%</b></div>
+<div><span>費城半導體 12/28</span><b>+0.84%</b></div>
+<div><span>台積電 ADR 12/28</span><b>-0.02%（348.03美元）</b></div>
+<div><span>道瓊 12/28</span><b>-0.11%</b></div>
+</div>
+<p class="small">算法：美股綜合＝（那指 -0.38%＋費半 +0.84%＋台積電 ADR -0.02%）÷3＝+0.15%。市場溫度＝50＋美股綜合%×8＋台指期漲跌%×5＝50＋0.15×8＋1.70×5＝59.7，四捨五入 60；&lt;40 偏空、40–60 中性、&gt;60 偏多，60 為中性上緣，因夜盤強彈定為中性偏多、主攻做多但開高不追。台股 12/28 收 37,870.34 點跌 0.45%，夜盤強彈與現貨弱勢背離，開盤先看承接。</p>
+<h3>🔴 做多 6 檔（紅框，依優先順序）</h3>
+<div class="chips"><button class="chip long" onclick="planPick('5388')">#1 5388<small>中磊 12/28收112.5 +2.74% 量67,527張 振幅9.6%<br>網通資安逆勢強，突破114.5確認</small></button><button class="chip long" onclick="planPick('4540')">#2 4540<small>全球傳動 12/28收71.9 +5.58% 量41,625張 振幅10.7%<br>傳動強勢，突破74.9確認、防追高</small></button><button class="chip long" onclick="planPick('2374')">#3 2374<small>佳能 12/28收63.8 +6.87% 量36,562張 振幅9.2%<br>佳能強勢，突破65確認、防追高</small></button><button class="chip long" onclick="planPick('3036')">#4 3036<small>文曄 12/28收224 +4.43% 量28,327張 振幅7.7%<br>文曄收最高224，突破確認</small></button><button class="chip long" onclick="planPick('3702')">#5 3702<small>大聯大 12/28收95.3 +0.63% 量51,956張 振幅6.0%<br>大聯大穩，突破99.2確認</small></button><button class="chip long" onclick="planPick('2376')">#6 2376<small>技嘉 12/28收250.5 +3.94% 量12,947張 振幅6.4%<br>技嘉強勢，突破255確認</small></button></div>
+<h3>🟢 做空 6 檔（綠框，依優先順序）</h3>
+<div class="chips"><button class="chip short" onclick="planPick('2409')">#1 2409<small>友達 12/28收20.7 -2.36% 量48,615張 振幅5.4%<br>面板弱，跌破20.35且反彈站不回</small></button><button class="chip short" onclick="planPick('2887')">#2 2887<small>台新新光金 12/28收31.35 -2.34% 量51,277張 振幅3.7%<br>金融弱，跌破30.9且反彈站不回</small></button><button class="chip short" onclick="planPick('6285')">#3 6285<small>啟碁 12/28收262 -5.92% 量25,736張 振幅7.2%<br>啟碁重挫，跌破256且站不回</small></button><button class="chip short" onclick="planPick('2105')">#4 2105<small>正新 12/28收27.95 -6.68% 量28,423張 振幅5.7%<br>正新重挫，跌破27.75且站不回</small></button><button class="chip short" onclick="planPick('3706')">#5 3706<small>神達 12/28收69.3 -7.72% 量13,232張 振幅8.1%<br>神達重挫，跌破68.5且站不回</small></button><button class="chip short" onclick="planPick('1303')">#6 1303<small>南亞 12/28收180.5 -1.63% 量49,439張 振幅6.3%<br>南亞弱，跌破173且站不回</small></button></div>
+<h3>🟡 漲停回踩觀察 4 檔（虛線框）</h3>
+<div class="chips"><button class="chip pull" onclick="planPick('6416')">#1 6416<small>瑞祺電通 12/28收194.5 +9.89% 量18,931張 振幅12.7%<br>12/28漲停，回踩194.5附近不破再看</small></button><button class="chip pull" onclick="planPick('2851')">#2 2851<small>中再保 12/28收50.7 +9.98% 量9,652張 振幅9.3%<br>12/28漲停，回踩50.7附近不破再看</small></button><button class="chip pull" onclick="planPick('2379')">#3 2379<small>瑞昱 12/28收890 +7.23% 量12,019張 振幅11.0%<br>強漲7.23%，回踩890附近止穩再看</small></button><button class="chip pull" onclick="planPick('4938')">#4 4938<small>和碩 12/28收89.2 +6.44% 量13,980張 振幅8.4%<br>強漲6.44%，回踩89.2附近止穩再看</small></button></div>
+<p class="small">選股依 12/28 成交量、振幅、相對強弱挑選，名次為建議優先順序。規則：觸發先看盤中進場檢查表（ORB 檢驗）確認，再手動限價進場；成交後立刻設停損／停利二擇一出場；13:15 平倉；已做 0 筆起算，一天最多 4 筆。點任一檔顯示何時買賣計畫並帶入試算。</p>
+<p class="small">來源：<a href="https://www.cna.com.tw/news/afe/202612290016.aspx">中央社 12/29 盤前（美股、台指期夜盤）</a>、<a href="https://money.udn.com/money/story/123398/9967558">經濟日報（台積電 ADR、夜盤）</a>、<a href="https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL">證交所 OpenAPI 12/28 收盤行情</a>。非投資建議、不保證獲利、不能自動下單，開盤重新確認。</p>
 </div>
 <div class="orbbox" id="orbBox">
 <h2>🎯 即時 ORB 檢驗（15 項）</h2>
-<p class="small">借鏡截圖的即時 ORB 突破＋15 項指標檢驗。<b>誠實標示：這是「候選池」即時檢驗，不是全市場掃描</b>（公開資料限制，無法即時掃全市場）。候選池＝建議股 8 檔＋資訊安全股與台積電相關股（台積電本身、設備／封測／材料）主題池，盤前計畫更新後再納入今日計畫名單，去重後逐檔檢驗，卡片標示類別（資安／台積電相關／一般候選）；當沖候選方向與股票頁同步偏向資安＋台積電相關，同時保留流動性與振幅篩選（15 項中的振幅、流動性項）；每 30 秒自動刷新。15 項全過的卡片會綠框醒目顯示並在下方跳出頁面內通知；<b>通知僅限本頁面內，無法推播到手機</b>，要看全過訊號請把本頁開著。點任一張卡，下面顯示何時買賣計畫並帶入試算。非投資建議、不保證獲利、不能自動下單。</p>
+<p class="small">借鏡截圖的即時 ORB 突破＋15 項指標檢驗。<b>誠實標示：這是「候選池」即時檢驗，不是全市場掃描</b>（公開資料限制，無法即時掃全市場）。候選池＝今日計畫做多 6＋做空 6＋漲停回踩 4＋建議股 8 檔，再優先納入資訊安全股與台積電相關股（台積電本身、設備／封測／材料）主題池，去重後逐檔檢驗，卡片標示類別（資安／台積電相關／一般候選）；當沖候選方向與股票頁同步偏向資安＋台積電相關，同時保留流動性與振幅篩選（15 項中的振幅、流動性項）；每 30 秒自動刷新。15 項全過的卡片會綠框醒目顯示並在下方跳出頁面內通知；<b>通知僅限本頁面內，無法推播到手機</b>，要看全過訊號請把本頁開著。點任一張卡，下面顯示何時買賣計畫並帶入試算。非投資建議、不保證獲利、不能自動下單。</p>
 <div id="orbBanner"></div>
 <button class="calc" onclick="loadOrb(true)">立即刷新 ORB 檢驗</button>
 <p class="small" id="orbStatus">ORB 檢驗載入中…</p>
