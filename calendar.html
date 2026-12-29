@@ -99,11 +99,13 @@ function toggleLeave(who){
   document.getElementById("msg").textContent=selected+" "+(who==="jy"?"家源":"為清")+(leaves[selected][who]?"請假已標記":"請假已取消");
   render();
 }
+const SEED_TODOS={"2027-01-20":"C5731/32天車PM作業(W6C1)下午","2027-01-26":"B5741/42天車PM作業(W6C1)下午","2027-01-27":"B5751/52天車PM作業(W6C1)下午","2027-01-28":"B5761/62天車PM作業(W6C1)上午","2027-01-29":"C5771/72天車PM作業(W6C1)下午"};
+function seedTodos(){if(localStorage.getItem("cscSeed202701PM"))return false;let changed=false;for(const k in SEED_TODOS){if(!todos[k])todos[k]=[];if(!todos[k].some(function(t){return t.text===SEED_TODOS[k]})){todos[k].push({text:SEED_TODOS[k],done:false});changed=true;}}localStorage.setItem("cscSeed202701PM","1");localStorage.setItem("cscTodos",JSON.stringify(todos));return changed;}
 function saveTodos(){localStorage.setItem("cscTodos",JSON.stringify(todos));pushSync();}
 const SYNC_URL="https://calendar-sync.qiuqiu-assistant.workers.dev";
 let syncCode=localStorage.getItem("cscSyncCode")||"";
 function setSyncCode(){const c=prompt("輸入同步碼（其他裝置輸入同一組即可同步）：",syncCode);if(c===null)return;syncCode=c.trim();localStorage.setItem("cscSyncCode",syncCode);pullSync(true);}
-async function pullSync(manual){if(!syncCode)return;try{const r=await fetch(SYNC_URL+"/?code="+encodeURIComponent(syncCode));const d=await r.json();if(d.todos||d.leaves){todos=d.todos||{};leaves=d.leaves||{};localStorage.setItem("cscTodos",JSON.stringify(todos));localStorage.setItem("cscLeaves",JSON.stringify(leaves));render();document.getElementById("syncMsg").textContent="已同步 "+new Date().toLocaleTimeString();}else if(manual){pushSync();}}catch(e){document.getElementById("syncMsg").textContent="同步失敗，請檢查網路";}}
+async function pullSync(manual){if(!syncCode)return;try{const r=await fetch(SYNC_URL+"/?code="+encodeURIComponent(syncCode));const d=await r.json();if(d.todos||d.leaves){todos=d.todos||{};leaves=d.leaves||{};localStorage.setItem("cscTodos",JSON.stringify(todos));localStorage.setItem("cscLeaves",JSON.stringify(leaves));if(seedTodos())pushSync();render();document.getElementById("syncMsg").textContent="已同步 "+new Date().toLocaleTimeString();}else{if(seedTodos()){}pushSync();}}catch(e){document.getElementById("syncMsg").textContent="同步失敗，請檢查網路";}}
 async function pushSync(){if(!syncCode)return;try{await fetch(SYNC_URL+"/?code="+encodeURIComponent(syncCode),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({todos:todos,leaves:leaves})});document.getElementById("syncMsg").textContent="已同步 "+new Date().toLocaleTimeString();}catch(e){}}
 function addTodo(){const t=prompt(selected+" 待辦內容：");if(!t||!t.trim())return;if(!todos[selected])todos[selected]=[];todos[selected].push({text:t.trim(),done:false});saveTodos();document.getElementById("msg").textContent=selected+" 已新增待辦："+t.trim();render();}
 function toggleTodo(i){todos[selected][i].done=!todos[selected][i].done;saveTodos();render();}
@@ -118,6 +120,6 @@ function setAnchor(idx){
   render();
 }
 document.getElementById("anchorDate").value=key(new Date());
-render();
+if(!syncCode)seedTodos();render();
 pullSync(false);
 </script></body></html>
